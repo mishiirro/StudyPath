@@ -3,6 +3,7 @@ import type {SessionView, TopicId} from "./types";
 
 const icons = {
   book: <><path d="M4 5h5a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 5h-5a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h5z"/></>,
+  guide: <><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h7"/></>,
   route: <><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/></>,
   settings: <><path d="M5 6h5m4 0h5M5 12h9m4 0h1M5 18h3m4 0h7"/><circle cx="12" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></>,
   chart: <path d="M4 4v16h16M8 15v-4m5 4V8m5 7V5"/>,

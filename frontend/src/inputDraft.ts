@@ -1,6 +1,6 @@
-import type {EditInputs, FieldIssue, SessionView, TopicEdit} from "./types";
+import type {Dataset, EditInputs, FieldIssue, SessionView, TopicEdit} from "./types";
 
-type TopicDraft = {title: string; duration: string; prerequisites: string};
+type TopicDraft = {title: string; duration: string; prerequisites: string[]};
 export type GoalDraft = {topic_id: string; weight: string};
 export type InputDraft = {
   budget: string;
@@ -10,7 +10,7 @@ export type InputDraft = {
   topics: Record<string, TopicDraft>;
 };
 
-export function draftFromView(view: SessionView): InputDraft {
+export function draftFromView(view: Pick<SessionView, "inputs" | "scores" | "topics">): InputDraft {
   return {
     budget: String(view.inputs.budget_minutes),
     goal: view.inputs.goal_topic_id ?? "",
@@ -19,9 +19,17 @@ export function draftFromView(view: SessionView): InputDraft {
     topics: Object.fromEntries(view.topics.map((topic) => [topic.id, {
       title: topic.title,
       duration: String(topic.duration_minutes),
-      prerequisites: topic.prerequisite_ids.join(", "),
+      prerequisites: [...topic.prerequisite_ids],
     }])),
   };
+}
+
+export function draftFromPreset(dataset: Dataset, budget: number): InputDraft {
+  return draftFromView({
+    inputs: {budget_minutes: budget, goal_topic_id: null, weighted_goals: dataset.default_goals},
+    scores: dataset.initial_scores,
+    topics: dataset.topics,
+  });
 }
 
 export function rebaseDraft(draft: InputDraft, previous: SessionView, fresh: SessionView): InputDraft {
@@ -32,8 +40,12 @@ export function rebaseDraft(draft: InputDraft, previous: SessionView, fresh: Ses
   if (JSON.stringify(draft.goals) !== JSON.stringify(before.goals)) next.goals = draft.goals;
   for (const id of Object.keys(next.topics)) {
     if (draft.scores[id] !== before.scores[id]) next.scores[id] = draft.scores[id];
-    for (const key of ["title", "duration", "prerequisites"] as const) {
+    for (const key of ["title", "duration"] as const) {
       if (draft.topics[id][key] !== before.topics[id][key]) next.topics[id][key] = draft.topics[id][key];
+    }
+    const prerequisites = draft.topics[id].prerequisites;
+    if (JSON.stringify(prerequisites) !== JSON.stringify(before.topics[id].prerequisites)) {
+      next.topics[id].prerequisites = prerequisites;
     }
   }
   return next;
@@ -77,7 +89,7 @@ export function prepareInputEdit(view: SessionView, draft: InputDraft) {
     const edit: TopicEdit = {topic_id: id};
     const title = values.title.trim();
     const duration = readInteger(values.duration, `/topics/${id}/duration_minutes`, 1, 10_080, issues);
-    const prerequisites = values.prerequisites.split(",").map((value) => value.trim()).filter(Boolean).sort();
+    const prerequisites = [...values.prerequisites].sort();
     if (title !== topic.title) edit.title = title;
     if (duration !== topic.duration_minutes) edit.duration_minutes = duration;
     if (JSON.stringify(prerequisites) !== JSON.stringify(topic.prerequisite_ids)) edit.prerequisite_ids = prerequisites;

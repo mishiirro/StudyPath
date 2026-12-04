@@ -151,7 +151,30 @@ export class MockApi{
   if(b.score_updates)for(const[id,s]of Object.entries(b.score_updates)){if(!d.topics.some((t)=>t.id===id))add("/score_updates/"+id,"unknown_topic","Тема не найдена");else if(s!==null&&(!Number.isInteger(s)||s<0||s>100))add("/score_updates/"+id,"out_of_range","Балл должен быть 0–100 или null");else d.scores[id]=s}
   if(Object.prototype.hasOwnProperty.call(b,"goal_topic_id")){const g=b.goal_topic_id??null;if(g!==null&&!d.topics.some((t)=>t.id===g))add("/goal_topic_id","unknown_topic","Тема не найдена");else d.inputs.goal_topic_id=g}
   if(b.weighted_goals){const seen=new Set<string>();b.weighted_goals.forEach((g,i)=>{if(!d.topics.some((t)=>t.id===g.topic_id))add("/weighted_goals/"+i+"/topic_id","unknown_topic","Цель не найдена");if(seen.has(g.topic_id))add("/weighted_goals/"+i+"/topic_id","duplicate","Цель повторяется");if(!Number.isInteger(g.weight)||g.weight<1||g.weight>1000000)add("/weighted_goals/"+i+"/weight","out_of_range","Вес должен быть 1–1 000 000");seen.add(g.topic_id)});d.inputs.weighted_goals=copy(b.weighted_goals)}
-  const graph=byId(d.topics),visiting=new Set<string>(),visited=new Set<string>(),hasCycle=(x:string):boolean=>{if(visiting.has(x))return true;if(visited.has(x))return false;visiting.add(x);const c=(graph.get(x)?.prerequisite_ids??[]).some(hasCycle);visiting.delete(x);visited.add(x);return c};if(d.topics.some((t)=>hasCycle(t.id)))add("/topic_edits","cycle","Граф содержит цикл");
+  const graph = byId(d.topics);
+  const visiting = new Set<string>();
+  const visited = new Set<string>();
+  let cycle: string[] = [];
+  function hasCycle(id: string): boolean {
+   if (visiting.has(id)) {
+    const path = [...visiting];
+    cycle = [...path.slice(path.indexOf(id)), id];
+    return true;
+   }
+   if (visited.has(id)) return false;
+   visiting.add(id);
+   if (graph.get(id)?.prerequisite_ids.some(hasCycle)) return true;
+   visiting.delete(id);
+   visited.add(id);
+   return false;
+  }
+  if (d.topics.some((topic) => hasCycle(topic.id))) {
+   for (const [index, edit] of (b.topic_edits ?? []).entries()) {
+    if (edit.prerequisite_ids && cycle.includes(edit.topic_id)) {
+     add("/topic_edits/" + index + "/prerequisite_ids", "cycle", "Цикл зависимостей " + cycle.join(" → "));
+    }
+   }
+  }
   if(fields.length)throw fail(422,"validation_error","Исправьте поля. Последний корректный снимок сохранён.",fields,v.revision);
   if(d.inputs.budget_minutes!==v.inputs.budget_minutes)changes.push({field:"budget_minutes",before:v.inputs.budget_minutes,after:d.inputs.budget_minutes});
   if(d.inputs.goal_topic_id!==v.inputs.goal_topic_id)changes.push({field:"goal_topic_id",before:v.inputs.goal_topic_id,after:d.inputs.goal_topic_id});

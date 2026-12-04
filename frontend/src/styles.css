@@ -152,7 +152,7 @@ strong, b { font-weight: 800; }
 
 .field { display: grid; align-content: start; min-width: 0; gap: 5px; }
 .field > label, .profile-picker > legend { font-size: .875rem; font-weight: 800; }
-.field input:not([type="radio"]), select {
+.field input:not([type="radio"], [type="checkbox"]), select {
   display: block;
   width: 100%;
   min-width: 0;
@@ -166,7 +166,7 @@ strong, b { font-weight: 800; }
   line-height: 1.35;
 }
 .field select { padding-right: 26px; text-overflow: ellipsis; }
-.field input:hover:not(:disabled), select:hover:not(:disabled) { border-color: var(--muted); }
+.field input:not([type="checkbox"]):hover:not(:disabled), select:hover:not(:disabled) { border-color: var(--muted); }
 .field input:disabled, select:disabled { background-color: var(--ground); color: var(--muted); opacity: 1; }
 .field :is(input, select)[aria-invalid="true"] { border-color: var(--error); background: var(--error-soft); }
 .field-error { color: var(--error); font-size: .875rem; font-weight: 750; overflow-wrap: anywhere; }
@@ -280,7 +280,6 @@ strong, b { font-weight: 800; }
 .save-actions { flex-wrap: wrap; }
 .save-status p { display: flex; align-items: center; gap: 5px; font-size: .875rem; font-weight: 750; }
 .save-status p:not(.saved-text) { color: var(--muted); }
-.save-status .button { padding-inline: 5px; }
 .save-actions .primary { min-width: 214px; }
 
 .start-page { width: min(100%, 1040px); margin-inline: auto; padding: 62px var(--gutter) 52px; }
@@ -572,7 +571,6 @@ button.map-node:hover:not(:disabled) { border-color: var(--accent); background: 
   .save-dock { min-height: 0; flex-direction: column; align-items: stretch; gap: 1px; padding-top: 7px; }
   .save-status { justify-content: space-between; min-height: 24px; }
   .save-status p { font-size: .8125rem; }
-  .save-status .button { min-height: 33px; padding-block: 4px; }
   .save-actions { display: grid; }
   .save-actions .primary { min-width: 0; }
   .start-page { padding-top: 27px; padding-bottom: 30px; }
@@ -682,4 +680,114 @@ button.map-node:hover:not(:disabled) { border-color: var(--accent); background: 
   .placement-breakdown { grid-template-columns: minmax(0, 1fr); }
   .placement-breakdown > section + section { border-inline-start: 0; border-top: 1px solid var(--line); }
   .placement-actions { flex-direction: column; align-items: stretch; }
+}
+
+.team-credit {
+  min-width: 0;
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.4;
+}
+.team-credit strong { color: var(--ink); }
+.topbar-inner { justify-content: flex-start; gap: 12px 24px; }
+.brand { flex: none; }
+.topbar-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 7px 12px; margin-inline-start: auto; }
+.topbar-actions:empty { display: none; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.standalone-guide { max-width: 1040px; }
+.standalone-guide-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.guide-welcome { display: grid; gap: 18px; }
+.guide-copy > p { max-width: 69ch; margin-top: 9px; color: var(--muted); }
+.guide-demo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  padding-top: 17px;
+  border-top: 1px solid var(--line);
+}
+.guide-demo p { max-width: 61ch; font-size: .9375rem; }
+.guide-steps { display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; }
+.guide-step { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 16px; }
+.guide-step-marker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--accent-dark);
+}
+.guide-step-marker span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  font-variant-numeric: tabular-nums;
+}
+.guide-goal-types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 19px; margin-block: 13px; }
+.guide-goal-types > div { border-top: 1px solid var(--line); padding-top: 8px; }
+.guide-goal-types dt { font-weight: 800; }
+.guide-goal-types dd { margin-top: 3px; font-size: .9375rem; color: var(--muted); }
+
+.topic-prerequisites { margin: 0; padding: 0; border: 0; }
+.topic-prerequisites legend { margin-bottom: 5px; padding: 0; font-size: .875rem; font-weight: 800; }
+.prerequisite-options { display: flex; flex-wrap: wrap; gap: 4px; }
+.prerequisite-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+.prerequisite-option:has(:checked) { border-color: var(--input-line); background: var(--accent-soft); }
+.prerequisite-option:has(:disabled) { cursor: default; }
+.prerequisite-option:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.topic-prerequisites[aria-invalid="true"] .prerequisite-options {
+  width: fit-content;
+  outline: 1px solid var(--error);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.prerequisite-option input { flex: none; margin: 0; width: 14px; height: 14px; }
+.input-recovery > p { margin-bottom: 8px; color: var(--muted); font-size: .875rem; }
+
+@media (max-width: 740px) {
+  .topbar-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand actions" "credits credits";
+    gap: 4px 8px;
+    padding-block: 9px;
+  }
+  .brand { grid-area: brand; }
+  .team-credit { display: flex; flex-wrap: wrap; gap: 2px 10px; grid-area: credits; font-size: .8125rem; }
+  .topbar-actions { grid-area: actions; }
+  .topbar-actions .button { min-height: 44px; }
+  .topbar-actions .button .icon { width: 17px; }
+  .guide-step { gap: 9px; }
+  .guide-step-marker { flex-direction: column; gap: 4px; }
+  .guide-goal-types { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+
+@media (max-width: 420px) {
+  .topbar-actions { flex-direction: column; gap: 0; align-items: flex-end; }
 }

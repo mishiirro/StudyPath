@@ -4,10 +4,11 @@ import {ApiError} from "./errors";
 import {Attempt, type AnswerFeedback} from "./Attempt";
 import {Experiments} from "./Experiments";
 import {Goals} from "./Goals";
+import {Guide} from "./Guide";
 import {Inputs} from "./Inputs";
 import {PlacementResult, PlacementTest} from "./Placement";
 import {Start} from "./Start";
-import {draftFromView, inputIssuePaths, prepareInputEdit, readInteger, rebaseDraft, type InputDraft} from "./inputDraft";
+import {draftFromPreset, draftFromView, inputIssuePaths, prepareInputEdit, readInteger, rebaseDraft, type InputDraft} from "./inputDraft";
 import {Alert, Field, Icon} from "./ui";
 import type {
   CreateSession, Dataset, DatasetId, EditInputs, FieldIssue, HistoryEvent, PlacementAnswers, PlacementQuestion,
@@ -15,6 +16,7 @@ import type {
 } from "./types";
 
 const pages = {
+  guide: {label: "Инструкция", icon: "guide"},
   attempt: {label: "Моя попытка", icon: "book"},
   placement: {label: "Результаты теста", icon: "chart"},
   goals: {label: "Планы целей", icon: "route"},
@@ -24,7 +26,7 @@ const pages = {
 
 type Page = keyof typeof pages;
 type PendingMutation =
-  | {kind: "create"; body: CreateSession}
+  | {kind: "create"; body: CreateSession; destination?: Page}
   | {kind: "placement"; datasetId: DatasetId; body: SubmitPlacement}
   | {kind: "answer"; sessionId: string; taskKind: TaskKind; topicId: TopicId; body: SubmitAnswer}
   | {kind: "inputs"; sessionId: string; body: EditInputs};
@@ -36,6 +38,10 @@ type ActivePlacement = {
   index: number;
   answers: PlacementAnswers;
 };
+
+const demoDataset = "extended-a-e";
+const demoBudget = 40;
+const defaultBudget = 35;
 
 const activeSessionKey = "studypath.activeSession";
 const sessionListKey = "studypath.sessionList";
@@ -61,11 +67,20 @@ function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : "Произошла ошибка. Попробуйте ещё раз.";
 }
 
-function Header() {
+function Header({openGuide, disabled}: {openGuide?: () => void; disabled?: boolean} = {}) {
   return <header className="topbar">
     <div className="topbar-inner">
-      <div className="brand"><span className="brand-mark"><Icon name="book"/></span> StudyPath</div>
-      {apiMode === "mock" && <span className="mock-label">Демо-режим</span>}
+      <div className="brand"><span className="brand-mark"><Icon name="book"/></span> Study PES</div>
+      <div className="team-credit">
+        <p>Команда <strong>Wellest Team</strong></p>
+        <p>Разработчики <strong>Шамиль Мирас и Ихсанов Нурсултан</strong></p>
+      </div>
+      <div className="topbar-actions">
+        {openGuide && <button type="button" className="button text-button" disabled={disabled} onClick={openGuide}>
+          <Icon name="guide"/> Инструкция
+        </button>}
+        {apiMode === "mock" && <span className="mock-label">Демо-режим</span>}
+      </div>
     </div>
   </header>;
 }
@@ -78,11 +93,12 @@ export default function App() {
   const [page, setPage] = useState<Page>("attempt");
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
+  const [standaloneGuide, setStandaloneGuide] = useState(false);
   const [datasetId, setDatasetId] = useState<DatasetId>("base-a-d");
   const [profile, setProfile] = useState<StartMode>("preset");
   const [placement, setPlacement] = useState<ActivePlacement | null>(null);
   const [testing, setTesting] = useState(false);
-  const [startBudget, setStartBudget] = useState("35");
+  const [startBudget, setStartBudget] = useState(String(defaultBudget));
   const [draft, setDraft] = useState<InputDraft | null>(null);
   const [task, setTask] = useState<TaskView | null>(null);
   const [answer, setAnswer] = useState("");
@@ -91,7 +107,7 @@ export default function App() {
   const [issues, setIssues] = useState<FieldIssue[]>([]);
   const [validation, setValidation] = useState(0);
   const [saved, setSaved] = useState(false);
-  const [unchanged, setUnchanged] = useState(false);
+  const [inputNote, setInputNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [pendingKind, setPendingKind] = useState<PendingMutation["kind"] | null>(null);
   const pendingMutation = useRef<PendingMutation | null>(null);
@@ -99,7 +115,7 @@ export default function App() {
 
   useEffect(() => {
     pageHeading.current?.focus({preventScroll: true});
-  }, [page, loading, creating, testing, view?.session_id]);
+  }, [page, loading, creating, testing, standaloneGuide, view?.session_id]);
 
   useEffect(() => {
     let active = true;
@@ -155,7 +171,7 @@ export default function App() {
     setView(next);
     setDraft(draftFromView(next));
     setSaved(false);
-    setUnchanged(false);
+    setInputNote("");
   }
 
   async function runMutation(operation: PendingMutation, retrying = false) {
@@ -175,9 +191,10 @@ export default function App() {
         setCreating(false);
         setTask(null);
         setResult(null);
-        setPlacement(null);
+        if (operation.kind === "placement" || !operation.destination) setPlacement(null);
         setTesting(false);
-        navigate(operation.kind === "placement" ? "placement" : "attempt");
+        setStandaloneGuide(false);
+        navigate(operation.kind === "placement" ? "placement" : operation.destination ?? "attempt");
         await refreshHistory(next);
       } else if (operation.kind === "answer") {
         const response = await api.submitAnswer(operation.sessionId, operation.taskKind, operation.body);
@@ -195,6 +212,7 @@ export default function App() {
         setSaved(true);
         setTask(null);
         setResult(null);
+        navigate("goals");
         await refreshHistory(next);
       }
       pendingMutation.current = null;
@@ -329,7 +347,7 @@ export default function App() {
     if (!view || !draft || busy || pendingMutation.current) return;
     clearFeedback();
     setSaved(false);
-    setUnchanged(false);
+    setInputNote("");
     const {changes, issues: problems} = prepareInputEdit(view, draft);
     if (problems.length) {
       showFieldErrors(problems);
@@ -337,7 +355,7 @@ export default function App() {
     }
     if (!Object.keys(changes).length && !simulateConflict) {
       setDraft(draftFromView(view));
-      setUnchanged(true);
+      navigate("goals");
       return;
     }
     void runMutation({
@@ -346,10 +364,23 @@ export default function App() {
     });
   }
 
+  function openDemo() {
+    void runMutation({kind: "create", destination: "inputs", body: {
+      request_id: newRequestId(), dataset_id: demoDataset, profile: "preset", budget_minutes: demoBudget,
+    }});
+  }
+
+  function loadInputDraft(next: InputDraft, message: string) {
+    clearFeedback();
+    setDraft(next);
+    setSaved(false);
+    setInputNote(message);
+  }
+
   function changeDraft(next: InputDraft, path: string) {
     setDraft(next);
     setSaved(false);
-    setUnchanged(false);
+    setInputNote("");
     setIssues((previous) => previous.filter((item) => {
       if (item.path === path) return false;
       if (path.endsWith("/prerequisite_ids") && item.code === "cycle" && item.path.endsWith("/prerequisite_ids")) return false;
@@ -371,14 +402,32 @@ export default function App() {
 
   const paused = busy || pendingKind !== null;
   const retry = pendingKind ? retryMutation : undefined;
-  if (loading) return <><Header/><main className="loading-page"><p role="status">Открываем StudyPath…</p></main></>;
-  if (testing && placement) return <><Header/><PlacementTest questions={placement.questions}
+  const demoDisabled = paused || !datasets.some((item) => item.id === demoDataset);
+  const openGuide = () => {
+    clearFeedback();
+    setStandaloneGuide(true);
+    window.scrollTo(0, 0);
+  };
+  if (loading) return <><Header/><main className="loading-page"><p role="status">Открываем Study PES…</p></main></>;
+  if (standaloneGuide) return <><Header/><main className="main standalone-guide">
+    <header className="page-heading standalone-guide-heading">
+      <h1 ref={pageHeading} tabIndex={-1}>Инструкция</h1>
+      <button type="button" className="button outline" disabled={paused} onClick={() => {
+        clearFeedback();
+        setStandaloneGuide(false);
+        window.scrollTo(0, 0);
+      }}>Вернуться</button>
+    </header>
+    {error && <Alert message={error} retry={retry} busy={busy}/>}
+    <Guide openDemo={openDemo} demoDisabled={demoDisabled}/>
+  </main></>;
+  if (testing && placement) return <><Header openGuide={openGuide} disabled={paused}/><PlacementTest questions={placement.questions}
     index={placement.index} answers={placement.answers}
     move={(index) => setPlacement({...placement, index})}
     select={(id, option) => setPlacement({...placement, answers: {...placement.answers, [id]: option}})}
     submit={submitPlacement} busy={busy} paused={paused} error={error} retry={retry}
     cancel={() => {setTesting(false); clearFeedback(); window.scrollTo(0, 0);}}/></>;
-  if (!view || creating) return <><Header/><Start headingRef={pageHeading}
+  if (!view || creating) return <><Header openGuide={openGuide} disabled={paused}/><Start headingRef={pageHeading}
     resumePlacement={placement?.datasetId === datasetId && Object.keys(placement.answers).length > 0}
     datasets={datasets} datasetId={datasetId} setDatasetId={setDatasetId} profile={profile} setProfile={setProfile}
     budget={startBudget} setBudget={(value) => {setStartBudget(value); setIssues([]);}} busy={busy} paused={paused}
@@ -389,7 +438,7 @@ export default function App() {
   const dirty = draft && JSON.stringify(draft) !== JSON.stringify(draftFromView(view));
   const saveStatus = busy ? "Проверяем данные…" : saved ? "Изменения сохранены" :
     issues.length ? "Проверьте выделенные поля" : pendingKind === "inputs" ? "Ожидает повтора" :
-    unchanged ? "Изменений для сохранения нет" : dirty ? "Есть несохранённые изменения" : "Изменений нет";
+    inputNote || (dirty ? "Есть несохранённые изменения" : "Изменений нет");
   const dataset = datasets.find((item) => item.id === view.dataset_id);
 
   return <><Header/><div className="workspace">
@@ -408,7 +457,7 @@ export default function App() {
             window.scrollTo(0, 0);
           }}><Icon name="plus"/> Новая попытка</button>
         </div>
-        <nav aria-label="Разделы StudyPath">
+        <nav aria-label="Разделы Study PES">
           {(Object.keys(pages) as Page[]).filter((key) => key !== "placement" || view.placement).map((key) => <button type="button" key={key} className="nav-link"
             aria-current={page === key ? "page" : undefined} disabled={busy} onClick={() => navigate(key)}>
             <Icon name={pages[key].icon}/>{pages[key].label}
@@ -421,18 +470,26 @@ export default function App() {
     <main className={`main page-${page}`}>
       <header className="page-heading">
         <h1 ref={pageHeading} tabIndex={-1}>{pages[page].label}</h1>
-        {page === "inputs" && <p>Настройте время, цели и оценки. После сохранения StudyPath обновит планы.</p>}
+        {page === "inputs" && <p>Измените условия попытки и пересчитайте маршрут.</p>}
         {page === "goals" && <p>Сравните маршрут до одной темы и план, который распределяет время между целями.</p>}
         {page === "experiments" && <p>Сравните три способа планирования на одних и тех же учебных сценариях.</p>}
       </header>
       {error && <Alert message={error} retry={retry} busy={busy} focus={page === "inputs"}/>}
+      {page === "guide" && <Guide openDemo={openDemo} demoDisabled={demoDisabled}/>}
       {page === "attempt" && <Attempt view={view} events={events} task={task} answer={answer} setAnswer={setAnswer}
         result={result} busy={paused} openTask={openTask} send={submitAnswer} clearResult={() => setResult(null)}/>}
       {page === "placement" && view.placement && <PlacementResult report={view.placement}
         threshold={view.mastery_threshold} status={view.recommendation.status} start={() => navigate("attempt")} editBudget={() => navigate("inputs")}/>}
       {page === "goals" && <Goals view={view} edit={() => navigate("inputs")}/>}
       {page === "inputs" && draft && <Inputs view={view} draft={draft} change={changeDraft} removeGoal={removeGoal}
-        issue={issue} validation={validation} save={saveInputs} openPlans={() => navigate("goals")}
+        issue={issue} validation={validation} save={saveInputs}
+        canReset={Boolean(dirty || issues.length)} canRestore={Boolean(dataset)}
+        reset={() => loadInputDraft(draftFromView(view), "Восстановлены последние сохранённые значения.")}
+        restore={() => {
+          if (!dataset) return;
+          const budget = Math.max(dataset.id === demoDataset ? demoBudget : defaultBudget, view.budget.spent_minutes);
+          loadInputDraft(draftFromPreset(dataset, budget), "Учебный пример загружен. Пересчитайте маршрут, чтобы применить его.");
+        }}
         busy={paused} saving={busy} status={saveStatus} saved={saved}/>}
       {page === "experiments" && <Experiments/>}
     </main>

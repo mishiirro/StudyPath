@@ -20,6 +20,7 @@ function name(view: SessionView, id: TopicId) {
 export function Goals({view, edit}: {view: SessionView; edit: () => void}) {
   const one = view.goal_plan;
   const many = view.optimize_plan;
+  const mastered = view.inputs.weighted_goals.filter(({topic_id}) => (view.scores[topic_id] ?? 0) >= view.mastery_threshold);
   return <div className="stack">
     <div className="plan-context">
       <div><p><Icon name="clock"/><strong>Осталось {view.budget.remaining_minutes} мин</strong></p>
@@ -37,7 +38,12 @@ export function Goals({view, edit}: {view: SessionView; edit: () => void}) {
             {one.status === "insufficient_budget" ? `Не хватает ${one.shortfall_minutes} мин` :
               one.status === "already_mastered" ? "Тема уже освоена" : "Помещается в бюджет"}
           </p>
-          <dl className="plan-metrics"><div><dt>Время на маршрут</dt><dd>{one.total_minutes} мин</dd></div></dl>
+          <dl className="plan-metrics">
+            <div><dt>Время на маршрут</dt><dd>{one.total_minutes} мин</dd></div>
+            {one.status !== "insufficient_budget" && <div>
+              <dt>Останется</dt><dd>{view.budget.remaining_minutes - one.total_minutes} мин</dd>
+            </div>}
+          </dl>
           <Route steps={one.steps} view={view} empty="Дополнительных занятий не требуется."/>
         </> : <div className="plan-empty">
           <p>Выберите тему, чтобы увидеть маршрут до неё.</p>
@@ -59,6 +65,9 @@ export function Goals({view, edit}: {view: SessionView; edit: () => void}) {
             <div><dt>Время на план</dt><dd>{many.total_minutes} мин</dd></div>
             <div><dt>Останется</dt><dd>{many.remaining_minutes} мин</dd></div>
           </dl>
+          {mastered.length > 0 && <p className="section-copy">
+            Уже освоены: <strong>{mastered.map(({topic_id}) => name(view, topic_id)).join(", ")}</strong>.
+          </p>}
           <Route steps={many.steps} view={view} empty={many.status === "none_achievable" ?
             "В оставшееся время ни одна цель целиком не помещается." : "Дополнительных занятий не требуется."}/>
           {many.shared_prerequisites.length > 0 && <div className="plan-detail">
