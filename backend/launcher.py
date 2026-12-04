@@ -64,7 +64,7 @@ def prepare_python() -> Path:
     if not stamp.is_file() or stamp.read_text(encoding="ascii") != revision:
         print("Устанавливаем зависимости Python…", flush=True)
         subprocess.run(
-            [python, "-m", "pip", "--disable-pip-version-check", "install", "-r", requirements],
+            [python, "-m", "pip", "--disable-pip-version-check", "--no-input", "install", "-r", requirements],
             cwd=ROOT,
             check=True,
         )
