@@ -1,0 +1,63 @@
+{
+  "id": "extended-a-e",
+  "title": "Расширенный профиль A–E",
+  "mastery_threshold": 70,
+  "topics": [
+    {
+      "id": "A",
+      "title": "Переменные",
+      "duration_minutes": 10,
+      "prerequisite_ids": []
+    },
+    {
+      "id": "B",
+      "title": "Условия",
+      "duration_minutes": 15,
+      "prerequisite_ids": [
+        "A"
+      ]
+    },
+    {
+      "id": "C",
+      "title": "Циклы",
+      "duration_minutes": 20,
+      "prerequisite_ids": [
+        "B"
+      ]
+    },
+    {
+      "id": "D",
+      "title": "Массивы",
+      "duration_minutes": 10,
+      "prerequisite_ids": [
+        "A"
+      ]
+    },
+    {
+      "id": "E",
+      "title": "Поиск",
+      "duration_minutes": 15,
+      "prerequisite_ids": [
+        "B",
+        "D"
+      ]
+    }
+  ],
+  "initial_scores": {
+    "A": 80,
+    "B": 40,
+    "C": 50,
+    "D": 60,
+    "E": 0
+  },
+  "default_goals": [
+    {
+      "topic_id": "C",
+      "weight": 6
+    },
+    {
+      "topic_id": "E",
+      "weight": 9
+    }
+  ]
+}

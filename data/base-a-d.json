@@ -1,0 +1,44 @@
+{
+  "id": "base-a-d",
+  "title": "Базовый профиль A–D",
+  "mastery_threshold": 70,
+  "topics": [
+    {
+      "id": "A",
+      "title": "Переменные",
+      "duration_minutes": 10,
+      "prerequisite_ids": []
+    },
+    {
+      "id": "B",
+      "title": "Условия",
+      "duration_minutes": 15,
+      "prerequisite_ids": [
+        "A"
+      ]
+    },
+    {
+      "id": "C",
+      "title": "Циклы",
+      "duration_minutes": 20,
+      "prerequisite_ids": [
+        "B"
+      ]
+    },
+    {
+      "id": "D",
+      "title": "Массивы",
+      "duration_minutes": 10,
+      "prerequisite_ids": [
+        "A"
+      ]
+    }
+  ],
+  "initial_scores": {
+    "A": 80,
+    "B": 40,
+    "C": 50,
+    "D": 60
+  },
+  "default_goals": []
+}
