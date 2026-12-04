@@ -1,0 +1,1334 @@
+{
+  "input_revision": "2c622d37a308e3b4510dc42e1a34a9c314eabed701f201f7f33e891ac7655113",
+  "runs": [
+    {
+      "profile_id": "shared-prerequisite",
+      "scenario": "original",
+      "mode": "A",
+      "budget_minutes": 60,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "achieved_goal_ids": [
+          "C",
+          "E"
+        ],
+        "total_weight": 15,
+        "total_minutes": 60
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "achieved_goal_ids": [
+          "C",
+          "E"
+        ],
+        "total_weight": 15,
+        "total_minutes": 60
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 0.0161
+      }
+    },
+    {
+      "profile_id": "shared-prerequisite",
+      "scenario": "original",
+      "mode": "B",
+      "budget_minutes": 60,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "achieved_goal_ids": [
+          "C",
+          "E"
+        ],
+        "total_weight": 15,
+        "total_minutes": 60
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B",
+          "D",
+          "E",
+          "C"
+        ],
+        "achieved_goal_ids": [
+          "C",
+          "E"
+        ],
+        "total_weight": 15,
+        "total_minutes": 60
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 0.0362
+      }
+    },
+    {
+      "profile_id": "shared-prerequisite",
+      "scenario": "original",
+      "mode": "C",
+      "budget_minutes": 60,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "achieved_goal_ids": [
+          "C",
+          "E"
+        ],
+        "total_weight": 15,
+        "total_minutes": 60
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "achieved_goal_ids": [
+          "C",
+          "E"
+        ],
+        "total_weight": 15,
+        "total_minutes": 60
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 1.5718
+      }
+    },
+    {
+      "profile_id": "shared-prerequisite",
+      "scenario": "budget_minus_5",
+      "mode": "A",
+      "budget_minutes": 55,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [
+          "B",
+          "D",
+          "E"
+        ],
+        "achieved_goal_ids": [
+          "E"
+        ],
+        "total_weight": 9,
+        "total_minutes": 40
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B",
+          "C",
+          "D",
+          "F"
+        ],
+        "achieved_goal_ids": [
+          "C"
+        ],
+        "total_weight": 6,
+        "total_minutes": 50
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 3,
+        "minutes_gap_at_equal_weight": null,
+        "matches_oracle": false,
+        "runtime_ms": 0.0097
+      }
+    },
+    {
+      "profile_id": "shared-prerequisite",
+      "scenario": "budget_minus_5",
+      "mode": "B",
+      "budget_minutes": 55,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [
+          "B",
+          "D",
+          "E"
+        ],
+        "achieved_goal_ids": [
+          "E"
+        ],
+        "total_weight": 9,
+        "total_minutes": 40
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B",
+          "D",
+          "E"
+        ],
+        "achieved_goal_ids": [
+          "E"
+        ],
+        "total_weight": 9,
+        "total_minutes": 40
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 0.0296
+      }
+    },
+    {
+      "profile_id": "shared-prerequisite",
+      "scenario": "budget_minus_5",
+      "mode": "C",
+      "budget_minutes": 55,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [
+          "B",
+          "D",
+          "E"
+        ],
+        "achieved_goal_ids": [
+          "E"
+        ],
+        "total_weight": 9,
+        "total_minutes": 40
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B",
+          "D",
+          "E"
+        ],
+        "achieved_goal_ids": [
+          "E"
+        ],
+        "total_weight": 9,
+        "total_minutes": 40
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 1.7749
+      }
+    },
+    {
+      "profile_id": "shared-prerequisite",
+      "scenario": "first_c_lesson_failed",
+      "mode": "A",
+      "budget_minutes": 45,
+      "failed_topic_id": "B",
+      "failure_cost_minutes": 15,
+      "expected": {
+        "step_topic_ids": [
+          "B",
+          "D",
+          "E"
+        ],
+        "achieved_goal_ids": [
+          "E"
+        ],
+        "total_weight": 9,
+        "total_minutes": 40
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B",
+          "C",
+          "D"
+        ],
+        "achieved_goal_ids": [
+          "C"
+        ],
+        "total_weight": 6,
+        "total_minutes": 45
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 3,
+        "minutes_gap_at_equal_weight": null,
+        "matches_oracle": false,
+        "runtime_ms": 0.0085
+      }
+    },
+    {
+      "profile_id": "shared-prerequisite",
+      "scenario": "first_c_lesson_failed",
+      "mode": "B",
+      "budget_minutes": 45,
+      "failed_topic_id": "B",
+      "failure_cost_minutes": 15,
+      "expected": {
+        "step_topic_ids": [
+          "B",
+          "D",
+          "E"
+        ],
+        "achieved_goal_ids": [
+          "E"
+        ],
+        "total_weight": 9,
+        "total_minutes": 40
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B",
+          "D",
+          "E"
+        ],
+        "achieved_goal_ids": [
+          "E"
+        ],
+        "total_weight": 9,
+        "total_minutes": 40
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 0.0278
+      }
+    },
+    {
+      "profile_id": "shared-prerequisite",
+      "scenario": "first_c_lesson_failed",
+      "mode": "C",
+      "budget_minutes": 45,
+      "failed_topic_id": "B",
+      "failure_cost_minutes": 15,
+      "expected": {
+        "step_topic_ids": [
+          "B",
+          "D",
+          "E"
+        ],
+        "achieved_goal_ids": [
+          "E"
+        ],
+        "total_weight": 9,
+        "total_minutes": 40
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B",
+          "D",
+          "E"
+        ],
+        "achieved_goal_ids": [
+          "E"
+        ],
+        "total_weight": 9,
+        "total_minutes": 40
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 1.652
+      }
+    },
+    {
+      "profile_id": "independent-goals",
+      "scenario": "original",
+      "mode": "A",
+      "budget_minutes": 30,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [
+          "D",
+          "F"
+        ],
+        "achieved_goal_ids": [
+          "D",
+          "F"
+        ],
+        "total_weight": 20,
+        "total_minutes": 30
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B",
+          "D"
+        ],
+        "achieved_goal_ids": [
+          "B",
+          "D"
+        ],
+        "total_weight": 18,
+        "total_minutes": 25
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 2,
+        "minutes_gap_at_equal_weight": null,
+        "matches_oracle": false,
+        "runtime_ms": 0.0109
+      }
+    },
+    {
+      "profile_id": "independent-goals",
+      "scenario": "original",
+      "mode": "B",
+      "budget_minutes": 30,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [
+          "D",
+          "F"
+        ],
+        "achieved_goal_ids": [
+          "D",
+          "F"
+        ],
+        "total_weight": 20,
+        "total_minutes": 30
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B",
+          "D"
+        ],
+        "achieved_goal_ids": [
+          "B",
+          "D"
+        ],
+        "total_weight": 18,
+        "total_minutes": 25
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 2,
+        "minutes_gap_at_equal_weight": null,
+        "matches_oracle": false,
+        "runtime_ms": 0.0336
+      }
+    },
+    {
+      "profile_id": "independent-goals",
+      "scenario": "original",
+      "mode": "C",
+      "budget_minutes": 30,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [
+          "D",
+          "F"
+        ],
+        "achieved_goal_ids": [
+          "D",
+          "F"
+        ],
+        "total_weight": 20,
+        "total_minutes": 30
+      },
+      "actual": {
+        "step_topic_ids": [
+          "D",
+          "F"
+        ],
+        "achieved_goal_ids": [
+          "D",
+          "F"
+        ],
+        "total_weight": 20,
+        "total_minutes": 30
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 1.3084
+      }
+    },
+    {
+      "profile_id": "independent-goals",
+      "scenario": "budget_minus_5",
+      "mode": "A",
+      "budget_minutes": 25,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [
+          "B",
+          "D"
+        ],
+        "achieved_goal_ids": [
+          "B",
+          "D"
+        ],
+        "total_weight": 18,
+        "total_minutes": 25
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B",
+          "D"
+        ],
+        "achieved_goal_ids": [
+          "B",
+          "D"
+        ],
+        "total_weight": 18,
+        "total_minutes": 25
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 0.0073
+      }
+    },
+    {
+      "profile_id": "independent-goals",
+      "scenario": "budget_minus_5",
+      "mode": "B",
+      "budget_minutes": 25,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [
+          "B",
+          "D"
+        ],
+        "achieved_goal_ids": [
+          "B",
+          "D"
+        ],
+        "total_weight": 18,
+        "total_minutes": 25
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B",
+          "D"
+        ],
+        "achieved_goal_ids": [
+          "B",
+          "D"
+        ],
+        "total_weight": 18,
+        "total_minutes": 25
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 0.0327
+      }
+    },
+    {
+      "profile_id": "independent-goals",
+      "scenario": "budget_minus_5",
+      "mode": "C",
+      "budget_minutes": 25,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [
+          "B",
+          "D"
+        ],
+        "achieved_goal_ids": [
+          "B",
+          "D"
+        ],
+        "total_weight": 18,
+        "total_minutes": 25
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B",
+          "D"
+        ],
+        "achieved_goal_ids": [
+          "B",
+          "D"
+        ],
+        "total_weight": 18,
+        "total_minutes": 25
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 1.072
+      }
+    },
+    {
+      "profile_id": "independent-goals",
+      "scenario": "first_c_lesson_failed",
+      "mode": "A",
+      "budget_minutes": 15,
+      "failed_topic_id": "D",
+      "failure_cost_minutes": 15,
+      "expected": {
+        "step_topic_ids": [
+          "D"
+        ],
+        "achieved_goal_ids": [
+          "D"
+        ],
+        "total_weight": 10,
+        "total_minutes": 15
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B"
+        ],
+        "achieved_goal_ids": [
+          "B"
+        ],
+        "total_weight": 8,
+        "total_minutes": 10
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 2,
+        "minutes_gap_at_equal_weight": null,
+        "matches_oracle": false,
+        "runtime_ms": 0.0059
+      }
+    },
+    {
+      "profile_id": "independent-goals",
+      "scenario": "first_c_lesson_failed",
+      "mode": "B",
+      "budget_minutes": 15,
+      "failed_topic_id": "D",
+      "failure_cost_minutes": 15,
+      "expected": {
+        "step_topic_ids": [
+          "D"
+        ],
+        "achieved_goal_ids": [
+          "D"
+        ],
+        "total_weight": 10,
+        "total_minutes": 15
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B"
+        ],
+        "achieved_goal_ids": [
+          "B"
+        ],
+        "total_weight": 8,
+        "total_minutes": 10
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 2,
+        "minutes_gap_at_equal_weight": null,
+        "matches_oracle": false,
+        "runtime_ms": 0.0275
+      }
+    },
+    {
+      "profile_id": "independent-goals",
+      "scenario": "first_c_lesson_failed",
+      "mode": "C",
+      "budget_minutes": 15,
+      "failed_topic_id": "D",
+      "failure_cost_minutes": 15,
+      "expected": {
+        "step_topic_ids": [
+          "D"
+        ],
+        "achieved_goal_ids": [
+          "D"
+        ],
+        "total_weight": 10,
+        "total_minutes": 15
+      },
+      "actual": {
+        "step_topic_ids": [
+          "D"
+        ],
+        "achieved_goal_ids": [
+          "D"
+        ],
+        "total_weight": 10,
+        "total_minutes": 15
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 1.0568
+      }
+    },
+    {
+      "profile_id": "exact-budget",
+      "scenario": "original",
+      "mode": "A",
+      "budget_minutes": 25,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [
+          "B",
+          "C"
+        ],
+        "achieved_goal_ids": [
+          "C"
+        ],
+        "total_weight": 8,
+        "total_minutes": 25
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B",
+          "C"
+        ],
+        "achieved_goal_ids": [
+          "C"
+        ],
+        "total_weight": 8,
+        "total_minutes": 25
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 0.0068
+      }
+    },
+    {
+      "profile_id": "exact-budget",
+      "scenario": "original",
+      "mode": "B",
+      "budget_minutes": 25,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [
+          "B",
+          "C"
+        ],
+        "achieved_goal_ids": [
+          "C"
+        ],
+        "total_weight": 8,
+        "total_minutes": 25
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B",
+          "C"
+        ],
+        "achieved_goal_ids": [
+          "C"
+        ],
+        "total_weight": 8,
+        "total_minutes": 25
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 0.0426
+      }
+    },
+    {
+      "profile_id": "exact-budget",
+      "scenario": "original",
+      "mode": "C",
+      "budget_minutes": 25,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [
+          "B",
+          "C"
+        ],
+        "achieved_goal_ids": [
+          "C"
+        ],
+        "total_weight": 8,
+        "total_minutes": 25
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B",
+          "C"
+        ],
+        "achieved_goal_ids": [
+          "C"
+        ],
+        "total_weight": 8,
+        "total_minutes": 25
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 1.1803
+      }
+    },
+    {
+      "profile_id": "exact-budget",
+      "scenario": "budget_minus_5",
+      "mode": "A",
+      "budget_minutes": 20,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [
+          "F",
+          "G"
+        ],
+        "achieved_goal_ids": [
+          "G"
+        ],
+        "total_weight": 3,
+        "total_minutes": 13
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B",
+          "F"
+        ],
+        "achieved_goal_ids": [],
+        "total_weight": 0,
+        "total_minutes": 18
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 3,
+        "minutes_gap_at_equal_weight": null,
+        "matches_oracle": false,
+        "runtime_ms": 0.0068
+      }
+    },
+    {
+      "profile_id": "exact-budget",
+      "scenario": "budget_minus_5",
+      "mode": "B",
+      "budget_minutes": 20,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [
+          "F",
+          "G"
+        ],
+        "achieved_goal_ids": [
+          "G"
+        ],
+        "total_weight": 3,
+        "total_minutes": 13
+      },
+      "actual": {
+        "step_topic_ids": [
+          "F",
+          "G"
+        ],
+        "achieved_goal_ids": [
+          "G"
+        ],
+        "total_weight": 3,
+        "total_minutes": 13
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 0.0372
+      }
+    },
+    {
+      "profile_id": "exact-budget",
+      "scenario": "budget_minus_5",
+      "mode": "C",
+      "budget_minutes": 20,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [
+          "F",
+          "G"
+        ],
+        "achieved_goal_ids": [
+          "G"
+        ],
+        "total_weight": 3,
+        "total_minutes": 13
+      },
+      "actual": {
+        "step_topic_ids": [
+          "F",
+          "G"
+        ],
+        "achieved_goal_ids": [
+          "G"
+        ],
+        "total_weight": 3,
+        "total_minutes": 13
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 1.8446
+      }
+    },
+    {
+      "profile_id": "exact-budget",
+      "scenario": "first_c_lesson_failed",
+      "mode": "A",
+      "budget_minutes": 15,
+      "failed_topic_id": "B",
+      "failure_cost_minutes": 10,
+      "expected": {
+        "step_topic_ids": [
+          "F",
+          "G"
+        ],
+        "achieved_goal_ids": [
+          "G"
+        ],
+        "total_weight": 3,
+        "total_minutes": 13
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B"
+        ],
+        "achieved_goal_ids": [],
+        "total_weight": 0,
+        "total_minutes": 10
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 3,
+        "minutes_gap_at_equal_weight": null,
+        "matches_oracle": false,
+        "runtime_ms": 0.0063
+      }
+    },
+    {
+      "profile_id": "exact-budget",
+      "scenario": "first_c_lesson_failed",
+      "mode": "B",
+      "budget_minutes": 15,
+      "failed_topic_id": "B",
+      "failure_cost_minutes": 10,
+      "expected": {
+        "step_topic_ids": [
+          "F",
+          "G"
+        ],
+        "achieved_goal_ids": [
+          "G"
+        ],
+        "total_weight": 3,
+        "total_minutes": 13
+      },
+      "actual": {
+        "step_topic_ids": [
+          "F",
+          "G"
+        ],
+        "achieved_goal_ids": [
+          "G"
+        ],
+        "total_weight": 3,
+        "total_minutes": 13
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 0.0374
+      }
+    },
+    {
+      "profile_id": "exact-budget",
+      "scenario": "first_c_lesson_failed",
+      "mode": "C",
+      "budget_minutes": 15,
+      "failed_topic_id": "B",
+      "failure_cost_minutes": 10,
+      "expected": {
+        "step_topic_ids": [
+          "F",
+          "G"
+        ],
+        "achieved_goal_ids": [
+          "G"
+        ],
+        "total_weight": 3,
+        "total_minutes": 13
+      },
+      "actual": {
+        "step_topic_ids": [
+          "F",
+          "G"
+        ],
+        "achieved_goal_ids": [
+          "G"
+        ],
+        "total_weight": 3,
+        "total_minutes": 13
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 1.8499
+      }
+    },
+    {
+      "profile_id": "unreachable-after-change",
+      "scenario": "original",
+      "mode": "A",
+      "budget_minutes": 20,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [
+          "B",
+          "C"
+        ],
+        "achieved_goal_ids": [
+          "C"
+        ],
+        "total_weight": 7,
+        "total_minutes": 20
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B",
+          "C"
+        ],
+        "achieved_goal_ids": [
+          "C"
+        ],
+        "total_weight": 7,
+        "total_minutes": 20
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 0.0076
+      }
+    },
+    {
+      "profile_id": "unreachable-after-change",
+      "scenario": "original",
+      "mode": "B",
+      "budget_minutes": 20,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [
+          "B",
+          "C"
+        ],
+        "achieved_goal_ids": [
+          "C"
+        ],
+        "total_weight": 7,
+        "total_minutes": 20
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B",
+          "C"
+        ],
+        "achieved_goal_ids": [
+          "C"
+        ],
+        "total_weight": 7,
+        "total_minutes": 20
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 0.0329
+      }
+    },
+    {
+      "profile_id": "unreachable-after-change",
+      "scenario": "original",
+      "mode": "C",
+      "budget_minutes": 20,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [
+          "B",
+          "C"
+        ],
+        "achieved_goal_ids": [
+          "C"
+        ],
+        "total_weight": 7,
+        "total_minutes": 20
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B",
+          "C"
+        ],
+        "achieved_goal_ids": [
+          "C"
+        ],
+        "total_weight": 7,
+        "total_minutes": 20
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 1.2902
+      }
+    },
+    {
+      "profile_id": "unreachable-after-change",
+      "scenario": "budget_minus_5",
+      "mode": "A",
+      "budget_minutes": 15,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [],
+        "achieved_goal_ids": [],
+        "total_weight": 0,
+        "total_minutes": 0
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B",
+          "H"
+        ],
+        "achieved_goal_ids": [],
+        "total_weight": 0,
+        "total_minutes": 13
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 13,
+        "matches_oracle": false,
+        "runtime_ms": 0.0084
+      }
+    },
+    {
+      "profile_id": "unreachable-after-change",
+      "scenario": "budget_minus_5",
+      "mode": "B",
+      "budget_minutes": 15,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [],
+        "achieved_goal_ids": [],
+        "total_weight": 0,
+        "total_minutes": 0
+      },
+      "actual": {
+        "step_topic_ids": [],
+        "achieved_goal_ids": [],
+        "total_weight": 0,
+        "total_minutes": 0
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 0.0246
+      }
+    },
+    {
+      "profile_id": "unreachable-after-change",
+      "scenario": "budget_minus_5",
+      "mode": "C",
+      "budget_minutes": 15,
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0,
+      "expected": {
+        "step_topic_ids": [],
+        "achieved_goal_ids": [],
+        "total_weight": 0,
+        "total_minutes": 0
+      },
+      "actual": {
+        "step_topic_ids": [],
+        "achieved_goal_ids": [],
+        "total_weight": 0,
+        "total_minutes": 0
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 0.8011
+      }
+    },
+    {
+      "profile_id": "unreachable-after-change",
+      "scenario": "first_c_lesson_failed",
+      "mode": "A",
+      "budget_minutes": 12,
+      "failed_topic_id": "B",
+      "failure_cost_minutes": 8,
+      "expected": {
+        "step_topic_ids": [],
+        "achieved_goal_ids": [],
+        "total_weight": 0,
+        "total_minutes": 0
+      },
+      "actual": {
+        "step_topic_ids": [
+          "B"
+        ],
+        "achieved_goal_ids": [],
+        "total_weight": 0,
+        "total_minutes": 8
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 8,
+        "matches_oracle": false,
+        "runtime_ms": 0.0059
+      }
+    },
+    {
+      "profile_id": "unreachable-after-change",
+      "scenario": "first_c_lesson_failed",
+      "mode": "B",
+      "budget_minutes": 12,
+      "failed_topic_id": "B",
+      "failure_cost_minutes": 8,
+      "expected": {
+        "step_topic_ids": [],
+        "achieved_goal_ids": [],
+        "total_weight": 0,
+        "total_minutes": 0
+      },
+      "actual": {
+        "step_topic_ids": [],
+        "achieved_goal_ids": [],
+        "total_weight": 0,
+        "total_minutes": 0
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 0.0233
+      }
+    },
+    {
+      "profile_id": "unreachable-after-change",
+      "scenario": "first_c_lesson_failed",
+      "mode": "C",
+      "budget_minutes": 12,
+      "failed_topic_id": "B",
+      "failure_cost_minutes": 8,
+      "expected": {
+        "step_topic_ids": [],
+        "achieved_goal_ids": [],
+        "total_weight": 0,
+        "total_minutes": 0
+      },
+      "actual": {
+        "step_topic_ids": [],
+        "achieved_goal_ids": [],
+        "total_weight": 0,
+        "total_minutes": 0
+      },
+      "metrics": {
+        "valid": true,
+        "weight_gap": 0,
+        "minutes_gap_at_equal_weight": 0,
+        "matches_oracle": true,
+        "runtime_ms": 0.8308
+      }
+    }
+  ],
+  "summaries": [
+    {
+      "mode": "A",
+      "run_count": 12,
+      "valid_count": 12,
+      "matched_oracle_count": 4
+    },
+    {
+      "mode": "B",
+      "run_count": 12,
+      "valid_count": 12,
+      "matched_oracle_count": 10
+    },
+    {
+      "mode": "C",
+      "run_count": 12,
+      "valid_count": 12,
+      "matched_oracle_count": 12
+    }
+  ]
+}
