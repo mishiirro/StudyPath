@@ -23,5 +23,5 @@ class HttpApi implements StudyApi{
 }
 export const newRequestId=()=>typeof crypto!=="undefined"&&"randomUUID"in crypto?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,(c)=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)});
 export const makeMutation=(expected_revision:number)=>({request_id:newRequestId(),expected_revision});
-export const apiMode:"mock"|"http"=import.meta.env.VITE_API_MODE==="http"?"http":"mock";
+export const apiMode:"mock"|"http"=import.meta.env.VITE_API_MODE==="mock"?"mock":"http";
 export const api:StudyApi=apiMode==="mock"?new MockApi():new HttpApi(import.meta.env.VITE_API_BASE_URL||"/api/v1");
