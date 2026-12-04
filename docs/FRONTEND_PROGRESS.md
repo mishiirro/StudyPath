@@ -1,6 +1,6 @@
 # Прогресс frontend
 
-Рабочая ветка — `feature/frontend`. Изменения ограничены `frontend/` и этим файлом. Backend для интеграционной проверки получен из `origin/feature/backend` на коммите `4446de4`; исходники проверялись в отдельном временном worktree и не изменялись.
+Рабочая ветка публикации — `my-feature`; ветка `feature/frontend` сохранена. Изменения ограничены `frontend/` и этим файлом. Backend для интеграционной проверки получен из `origin/feature/backend` на коммите `4446de4`; исходники проверялись в отдельном временном worktree и не изменялись.
 
 | Этап | Состояние |
 | --- | --- |
@@ -34,8 +34,11 @@
 - `git diff --check` — завершился без ошибок whitespace; Git сообщил только о нормализации LF/CRLF.
 - Проверка ветки выявила, что три сохранённых frontend-коммита были в локальной `feature/frontend`, а локальная `my-feature` стояла на `c054aaf`. `git switch my-feature` и `git merge --ff-only feature/frontend` перевели `my-feature` на `6633ff9`, сохранив обе ветки и все коммиты. `git diff --name-only origin/develop...HEAD` содержит только `frontend/` и `docs/FRONTEND_PROGRESS.md`; Backend не затронут.
 - `npm run build` на `my-feature` — успешно: TypeScript и Vite 8.4.1, 19 модулей.
-- `git push -u origin my-feature` — не выполнен: GitHub HTTPS запросил username, credentials в среде не настроены; `gh` CLI не установлен. PR в `develop` пока не создан.
+- Повторный `npm run build` — успешно: TypeScript прошёл, Vite собрал 19 модулей. Текущий Node.js 20.16.0 ниже рекомендованного Vite 8.4.1 (20.19+ или 22.12+), поэтому выводит предупреждение о версии.
+- `git diff --check` после обновления статуса публикации — без ошибок.
+- `git push -u origin my-feature` — успешно; ветка настроена отслеживать `origin/my-feature`.
+- PR [#2](https://github.com/mishiirro/StudyPath/pull/2) открыт в GitHub: `my-feature` → `develop`, статус Open. Сравнение с `origin/develop` содержит только `frontend/` и `docs/FRONTEND_PROGRESS.md`; Backend не затронут.
 
 ## Следующий шаг
 
-Локальная `my-feature` содержит коммиты `3ef347e`, `3e63fd2`, `6633ff9` и остаётся неопубликованной. Следующий шаг — настроить GitHub-аутентификацию, выполнить `git push -u origin my-feature` без force push и открыть PR в `develop`. Backend остаётся ответственностью второго участника.
+Следующий шаг — пройти ревью и проверки PR #2. Backend остаётся ответственностью второго участника.
