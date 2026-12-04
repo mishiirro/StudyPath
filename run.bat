@@ -7,15 +7,14 @@ if errorlevel 1 (
     exit /b 1
 )
 
-where node.exe >nul 2>&1
-if errorlevel 1 (
-    echo Install Node.js 22.12 or newer from https://nodejs.org/en/download, then run StudyPath again.
+if not exist "frontend\offline\index.html" (
+    echo Offline demo files are missing. Download the complete repository archive from GitHub.
     popd
     pause
     exit /b 1
 )
 
-node.exe backend\bootstrap_python.mjs %*
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0run-offline.ps1"
 set "STUDYPATH_EXIT=%ERRORLEVEL%"
 popd
 if not "%STUDYPATH_EXIT%"=="0" pause
