@@ -38,7 +38,9 @@ async function preparePortablePython() {
   const python = join(destination, 'python.exe');
   if (lstatSync(destination, { throwIfNoEntry: false })) {
     if (pythonIsReady(python)) return python;
-    throw new Error('The local Python is unusable. Rename .runtime\\python-3.12 and run StudyPath again.');
+    const backup = join(root, `python-incomplete-${process.pid}-${Date.now()}`);
+    await rename(destination, backup);
+    console.warn(`Preserving unusable local Python as ${backup}; downloading a replacement.`);
   }
 
   const staging = await mkdtemp(join(root, 'python-download-'));
