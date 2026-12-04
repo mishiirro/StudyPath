@@ -1,12 +1,15 @@
+import questionBank from "../../data/placement-questions.json";
+import lessonBank from "../../data/tasks.json";
 import {ApiError} from "./errors";
-import type {AnswerResult,Budget,CreateSession,Dataset,EditInputs,ExperimentView,Goal,GoalPlan,HistoryEvent,HistoryPage,Id,InputChange,OptimizePlan,Recommendation,Score,ScoreMap,SessionView,Step,SubmitAnswer,TaskKind,TaskView,Topic,TopicId,TopicStatus} from "./types";
+import type {AnswerResult,Budget,CreateSession,Dataset,EditInputs,ExperimentView,Goal,GoalPlan,HistoryEvent,HistoryPage,Id,InputChange,OptimizePlan,Recommendation,Score,ScoreMap,SessionView,Step,SubmitAnswer,TaskKind,TaskView,Topic,TopicId,TopicStatus,DatasetId,PlacementQuestion,PlacementReport,SubmitPlacement} from "./types";
 const STORE="studypath.mock.sessions.v1",copy=<T,>(x:T):T=>JSON.parse(JSON.stringify(x)) as T,now=()=>new Date().toISOString();
 const cmp=(a:string,b:string)=>a<b?-1:a>b?1:0,uid=()=>typeof crypto!=="undefined"&&"randomUUID"in crypto?crypto.randomUUID():"mock-"+Date.now()+"-"+Math.random();
 export const MOCK_DATASETS:Dataset[]=[
  {id:"base-a-d",title:"Базовый · A–D",mastery_threshold:70,topics:[{id:"A",title:"Переменные",duration_minutes:10,prerequisite_ids:[]},{id:"B",title:"Условия",duration_minutes:15,prerequisite_ids:["A"]},{id:"C",title:"Циклы",duration_minutes:20,prerequisite_ids:["B"]},{id:"D",title:"Массивы",duration_minutes:10,prerequisite_ids:["A"]}],initial_scores:{A:80,B:40,C:50,D:60},default_goals:[]},
  {id:"extended-a-e",title:"Расширенный · A–E",mastery_threshold:70,topics:[{id:"A",title:"Переменные",duration_minutes:10,prerequisite_ids:[]},{id:"B",title:"Условия",duration_minutes:15,prerequisite_ids:["A"]},{id:"C",title:"Циклы",duration_minutes:20,prerequisite_ids:["B"]},{id:"D",title:"Массивы",duration_minutes:10,prerequisite_ids:["A"]},{id:"E",title:"Поиск",duration_minutes:15,prerequisite_ids:["B","D"]}],initial_scores:{A:80,B:40,C:50,D:60,E:0},default_goals:[{topic_id:"C",weight:6},{topic_id:"E",weight:9}]}
 ];
-type Rec={view:SessionView;events:HistoryEvent[]};type Store=Record<string,Rec>;
+type PlacementReceipt = {requestId: Id; signature: string; snapshot: SessionView};
+type Rec={view:SessionView;events:HistoryEvent[];placementReceipt?:PlacementReceipt};type Store=Record<string,Rec>;
 const fail=(s:number,c:string,m:string,f:ApiError["fields"]=[],rev:number|null=null)=>new ApiError(s,c,m,f,rev);
 const budget=(total:number,spent:number):Budget=>({total_minutes:total,spent_minutes:spent,remaining_minutes:total-spent});
 const mastered=(s:Score,t:number)=>s!==null&&s>=t,byId=(topics:Topic[])=>new Map(topics.map((t)=>[t.id,t]));
@@ -53,12 +56,73 @@ function load():Store{try{return JSON.parse(localStorage.getItem(STORE)||"{}") a
 export class MockApi{
  private data=load();private persist(){try{localStorage.setItem(STORE,JSON.stringify(this.data))}catch{/* storage optional */}}
  async getDatasets(){return copy(MOCK_DATASETS)}
- async createSession(b:CreateSession):Promise<SessionView>{
+ async createSession(b: CreateSession): Promise<SessionView> {
+  return this.startSession(b);
+ }
+ private startSession(b: CreateSession, placement?: PlacementReport, signature?: string): SessionView {
   const fields=[];if(!Number.isInteger(b.budget_minutes)||b.budget_minutes<0||b.budget_minutes>10080)fields.push({path:"/budget_minutes",code:"out_of_range",message:"Бюджет должен быть от 0 до 10 080 минут"});
   const ds=MOCK_DATASETS.find((d)=>d.id===b.dataset_id);if(fields.length)throw fail(422,"validation_error","Проверьте входы",fields);if(!ds)throw fail(422,"validation_error","Набор не найден");
   const sid=uid(),time=now(),scores:ScoreMap=b.profile==="blank"?Object.fromEntries(ds.topics.map((t)=>[t.id,null])):copy(ds.initial_scores);
-  const v=derive({session_id:sid,dataset_id:ds.id,revision:1,mastery_threshold:70,created_at:time,updated_at:time,topics:copy(ds.topics),scores,inputs:{budget_minutes:b.budget_minutes,goal_topic_id:null,weighted_goals:copy(ds.default_goals)},budget:budget(b.budget_minutes,0),recommendation:{topic_id:null,status:"prerequisites_unmet",eligible_topic_ids:[],diagnostic_topic_ids:[],topic_statuses:[]},goal_plan:null,optimize_plan:null});
-  const event:HistoryEvent={seq:1,revision:1,occurred_at:time,type:"session_started",dataset_id:ds.id,profile:b.profile,reset_from_session_id:null,budget:v.budget};this.data[sid]={view:v,events:[event]};this.persist();return copy(v);
+  if (placement) {
+   for (const topic of placement.topics) scores[topic.topic_id] = topic.score;
+  }
+  const v=derive({session_id:sid,dataset_id:ds.id,revision:1,mastery_threshold:70,created_at:time,updated_at:time,topics:copy(ds.topics),scores,inputs:{budget_minutes:b.budget_minutes,goal_topic_id:null,weighted_goals:copy(ds.default_goals)},budget:budget(b.budget_minutes,0),recommendation:{topic_id:null,status:"prerequisites_unmet",eligible_topic_ids:[],diagnostic_topic_ids:[],topic_statuses:[]},goal_plan:null,optimize_plan:null,...(placement ? {placement} : {})});
+  const event:HistoryEvent={seq:1,revision:1,occurred_at:time,type:"session_started",dataset_id:ds.id,
+   profile:placement ? "placement" : b.profile,reset_from_session_id:null,budget:v.budget};
+  const placementReceipt = signature === undefined ? undefined :
+   {requestId:b.request_id, signature, snapshot:copy(v)};
+  this.data[sid]={view:v,events:[event],placementReceipt};
+  this.persist();
+  return copy(v);
+ }
+ async getPlacementTest(id: DatasetId): Promise<PlacementQuestion[]> {
+  return this.questionsFor(id).map(({question_id, topic_id, prompt, options}) =>
+   ({question_id, topic_id, prompt, options:[...options]}));
+ }
+ private questionsFor(id: DatasetId) {
+  const dataset = MOCK_DATASETS.find((item) => item.id === id);
+  if (!dataset) throw fail(422, "validation_error", "Набор не найден");
+  const topicIds = new Set(dataset.topics.map((topic) => topic.id));
+  return questionBank.filter((question) => topicIds.has(question.topic_id));
+ }
+ async submitPlacement(id: DatasetId, body: SubmitPlacement): Promise<SessionView> {
+  const dataset = MOCK_DATASETS.find((item) => item.id === id)!;
+  const questions = this.questionsFor(id);
+  const signature = JSON.stringify([id, body.budget_minutes, Object.entries(body.answers).sort(([a], [b]) => cmp(a,b))]);
+  const receipt = Object.values(this.data).find((record) =>
+   record.placementReceipt?.requestId === body.request_id)?.placementReceipt;
+  if (receipt) {
+   if (receipt.signature !== signature) throw fail(409, "request_id_conflict", "Этот ключ уже связан с другим запросом");
+   return copy(receipt.snapshot);
+  }
+  if (Object.keys(body.answers).length !== questions.length || questions.some((question) => {
+   const selected = body.answers[question.question_id];
+   return !Number.isInteger(selected) || selected < 0 || selected >= question.options.length;
+  })) throw fail(422, "validation_error", "Проверьте ответы на все вопросы");
+  const percent = (correct: number, total: number) => Math.floor(correct * 100 / total);
+  const mistakes = questions.filter((question) => body.answers[question.question_id] !== question.correct_option)
+   .map((question) => ({...question, selected_option:body.answers[question.question_id]}));
+  const topics = dataset.topics.map((topic) => {
+   const total = questions.filter((question) => question.topic_id === topic.id).length;
+   const correct = total - mistakes.filter((question) => question.topic_id === topic.id).length;
+   return {topic_id:topic.id, title:topic.title, correct, total, score:percent(correct,total)};
+  });
+  const weak = new Set(topics.filter((topic) => topic.score < dataset.mastery_threshold).map((topic) => topic.topic_id));
+  const route: PlacementReport["steps"] = [];
+  while (weak.size) {
+   const topic = dataset.topics.find((item) => weak.has(item.id) && item.prerequisite_ids.every((p) => !weak.has(p)))!;
+   weak.delete(topic.id);
+   const instructions = lessonBank.find((item) => item.topic_id === topic.id && item.kind === "lesson_check")?.instructions ?? "";
+   route.push({topic_id:topic.id, duration_minutes:topic.duration_minutes, diagnostic_required:false, instructions});
+  }
+  const correct = questions.length - mistakes.length;
+  const totalMinutes = route.reduce((sum, step) => sum + step.duration_minutes, 0);
+  return this.startSession(
+   {request_id:body.request_id, dataset_id:id, profile:"blank", budget_minutes:body.budget_minutes},
+   {correct, total:questions.length, score:percent(correct,questions.length), topics, mistakes, steps:route,
+    total_minutes:totalMinutes, shortfall_minutes:Math.max(0,totalMinutes - body.budget_minutes)},
+   signature,
+  );
  }
  async getSession(id:Id){return copy(this.require(id).view)}
  async getTask(id:Id,k:TaskKind,topicId:string):Promise<TaskView>{

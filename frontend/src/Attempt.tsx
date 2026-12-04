@@ -125,7 +125,8 @@ function History({events}: {events: HistoryEvent[]}) {
     {events.length === 0 ? <p className="section-copy">Здесь появятся ответы и изменения данных.</p> :
       <ol className="history">
         {[...events].reverse().map((event) => {
-          const heading = event.type === "session_started" ? "Попытка создана" :
+          const heading = event.type === "session_started" ?
+            (event.profile === "placement" ? "Входной тест завершён" : "Попытка создана") :
             event.type === "inputs_updated" ? "Входные данные обновлены" :
             event.type === "diagnostic_answered" ? "Диагностика" : "Занятие";
           return <li key={event.seq}>

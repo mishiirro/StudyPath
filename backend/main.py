@@ -15,13 +15,16 @@ from .catalog import REPORT_PATH, ROOT, load_datasets, load_tasks
 from .db import Database
 from .errors import ApiError, field_error, invalid_fields, pointer
 from .http import JSONRoute, reject_duplicate_query_fields, reject_query_fields
+from .placement import load_placement_bank
 from .planning import CalculationError
 from .reports import ExperimentPending, ExperimentReady, experiment_view
-from .schemas import CanonicalUUID, CreateSession, EditInputs, ResetSession, SubmitAnswer, TopicId
+from .schemas import (
+    CanonicalUUID, CreateSession, DatasetId, EditInputs, ResetSession, SubmitAnswer, SubmitPlacement, TopicId,
+)
 from .service import StudyService, WriteResult
 from .views import (
     AnswerResult, DatasetList, ErrorResponse, GoalView, HistoryPage, OptimizeView,
-    RecommendationView, SessionView, TaskView,
+    PlacementTest, RecommendationView, SessionView, TaskView,
 )
 
 logger = logging.getLogger(__name__)
@@ -84,6 +87,16 @@ def write_view(response: Response, result: WriteResult):
 @router.get("/datasets", response_model=DatasetList)
 def datasets(service: Service):
     return service.dataset_views()
+
+
+@router.get("/placement/{dataset_id}", response_model=PlacementTest)
+def placement_test(dataset_id: DatasetId, service: Service):
+    return service.placement_test(dataset_id)
+
+
+@router.post("/placement/{dataset_id}", status_code=201, response_model=SessionView, responses=CREATE_ERRORS)
+def submit_placement(dataset_id: DatasetId, body: SubmitPlacement, service: Service, response: Response):
+    return write_view(response, service.submit_placement(dataset_id, body))
 
 
 @router.post("/sessions", status_code=201, response_model=SessionView, responses=CREATE_ERRORS)
@@ -159,9 +172,10 @@ def create_app(db_path: Path | None = None, report_path: Path = REPORT_PATH) -> 
     async def lifespan(app: FastAPI):
         presets = load_datasets()
         tasks = load_tasks(presets)
+        placement_bank = load_placement_bank(presets)
         default_db = ROOT / "backend" / "studypath.sqlite3"
         database = Database(db_path or Path(os.getenv("STUDYPATH_DB_PATH", default_db)))
-        app.state.study_service = StudyService(database, presets, tasks)
+        app.state.study_service = StudyService(database, presets, tasks, placement_bank)
         app.state.report_path = report_path
         try:
             yield

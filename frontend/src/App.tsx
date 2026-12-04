@@ -5,16 +5,18 @@ import {Attempt, type AnswerFeedback} from "./Attempt";
 import {Experiments} from "./Experiments";
 import {Goals} from "./Goals";
 import {Inputs} from "./Inputs";
+import {PlacementResult, PlacementTest} from "./Placement";
 import {Start} from "./Start";
 import {draftFromView, inputIssuePaths, prepareInputEdit, readInteger, rebaseDraft, type InputDraft} from "./inputDraft";
 import {Alert, Field, Icon} from "./ui";
 import type {
-  CreateSession, Dataset, DatasetId, EditInputs, FieldIssue, HistoryEvent, Profile,
-  SessionView, SubmitAnswer, TaskKind, TaskView, TopicId,
+  CreateSession, Dataset, DatasetId, EditInputs, FieldIssue, HistoryEvent, PlacementAnswers, PlacementQuestion,
+  SessionView, StartMode, SubmitAnswer, SubmitPlacement, TaskKind, TaskView, TopicId,
 } from "./types";
 
 const pages = {
   attempt: {label: "Моя попытка", icon: "book"},
+  placement: {label: "Результаты теста", icon: "chart"},
   goals: {label: "Планы целей", icon: "route"},
   inputs: {label: "Входные данные", icon: "settings"},
   experiments: {label: "Эксперименты", icon: "chart"},
@@ -23,8 +25,17 @@ const pages = {
 type Page = keyof typeof pages;
 type PendingMutation =
   | {kind: "create"; body: CreateSession}
+  | {kind: "placement"; datasetId: DatasetId; body: SubmitPlacement}
   | {kind: "answer"; sessionId: string; taskKind: TaskKind; topicId: TopicId; body: SubmitAnswer}
   | {kind: "inputs"; sessionId: string; body: EditInputs};
+
+type ActivePlacement = {
+  datasetId: DatasetId;
+  budget: number;
+  questions: PlacementQuestion[];
+  index: number;
+  answers: PlacementAnswers;
+};
 
 const activeSessionKey = "studypath.activeSession";
 const sessionListKey = "studypath.sessionList";
@@ -68,7 +79,9 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [datasetId, setDatasetId] = useState<DatasetId>("base-a-d");
-  const [profile, setProfile] = useState<Profile>("preset");
+  const [profile, setProfile] = useState<StartMode>("preset");
+  const [placement, setPlacement] = useState<ActivePlacement | null>(null);
+  const [testing, setTesting] = useState(false);
   const [startBudget, setStartBudget] = useState("35");
   const [draft, setDraft] = useState<InputDraft | null>(null);
   const [task, setTask] = useState<TaskView | null>(null);
@@ -82,6 +95,11 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [pendingKind, setPendingKind] = useState<PendingMutation["kind"] | null>(null);
   const pendingMutation = useRef<PendingMutation | null>(null);
+  const pageHeading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    pageHeading.current?.focus({preventScroll: true});
+  }, [page, loading, creating, testing, view?.session_id]);
 
   useEffect(() => {
     let active = true;
@@ -147,15 +165,19 @@ export default function App() {
     clearFeedback();
     setBusy(true);
     try {
-      if (operation.kind === "create") {
-        const next = await api.createSession(operation.body);
+      if (operation.kind === "create" || operation.kind === "placement") {
+        const next = operation.kind === "placement"
+          ? await api.submitPlacement(operation.datasetId, operation.body)
+          : await api.createSession(operation.body);
         applySession(next);
         setEvents([]);
         setSessionIds(rememberSession(next.session_id));
         setCreating(false);
         setTask(null);
         setResult(null);
-        navigate("attempt");
+        setPlacement(null);
+        setTesting(false);
+        navigate(operation.kind === "placement" ? "placement" : "attempt");
         await refreshHistory(next);
       } else if (operation.kind === "answer") {
         const response = await api.submitAnswer(operation.sessionId, operation.taskKind, operation.body);
@@ -183,7 +205,7 @@ export default function App() {
         return;
       }
       pendingMutation.current = null;
-      if (reason instanceof ApiError && reason.status === 409 && operation.kind !== "create") {
+      if (reason instanceof ApiError && reason.status === 409 && (operation.kind === "inputs" || operation.kind === "answer")) {
         const fresh = await api.getSession(operation.sessionId).catch(() => null);
         if (fresh) {
           if (operation.kind === "inputs") {
@@ -207,7 +229,7 @@ export default function App() {
       if (reason instanceof ApiError && reason.fields.length) {
         const fieldIssues = operation.kind === "inputs" ? inputIssuePaths(reason.fields, operation.body) : reason.fields;
         showFieldErrors(fieldIssues);
-        if (operation.kind !== "answer" && fieldIssues.every((item) => item.path && item.path !== "/")) return;
+        if ((operation.kind === "inputs" || operation.kind === "create") && fieldIssues.every((item) => item.path && item.path !== "/")) return;
       }
       setError(errorMessage(reason));
     } finally {
@@ -219,7 +241,7 @@ export default function App() {
     if (pendingMutation.current) void runMutation(pendingMutation.current, true);
   }
 
-  function create() {
+  async function create() {
     if (busy || pendingMutation.current) return;
     const problems: FieldIssue[] = [];
     const budget = readInteger(startBudget, "/budget_minutes", 0, 10_080, problems);
@@ -228,9 +250,36 @@ export default function App() {
       showFieldErrors(problems);
       return;
     }
-    void runMutation({kind: "create", body: {
-      request_id: newRequestId(), dataset_id: datasetId, profile, budget_minutes: budget,
-    }});
+    if (profile !== "placement") {
+      void runMutation({kind: "create", body: {
+        request_id: newRequestId(), dataset_id: datasetId, profile, budget_minutes: budget,
+      }});
+      return;
+    }
+    if (placement?.datasetId === datasetId) {
+      setPlacement({...placement, budget});
+      setTesting(true);
+      return;
+    }
+    setBusy(true);
+    try {
+      const questions = await api.getPlacementTest(datasetId);
+      setPlacement({datasetId, budget, questions, answers: {}, index: 0});
+      setTesting(true);
+    } catch (reason) {
+      setError(errorMessage(reason));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function submitPlacement(answers: PlacementAnswers) {
+    if (!placement) return;
+    void runMutation({
+      kind: "placement",
+      datasetId: placement.datasetId,
+      body: {request_id: newRequestId(), budget_minutes: placement.budget, answers},
+    });
   }
 
   async function openSession(id: string) {
@@ -243,6 +292,7 @@ export default function App() {
       applySession(next);
       setEvents(history);
       setSessionIds(rememberSession(id));
+      if (page === "placement" && !next.placement) navigate("attempt");
       setTask(null);
       setResult(null);
     } catch (reason) {
@@ -322,10 +372,17 @@ export default function App() {
   const paused = busy || pendingKind !== null;
   const retry = pendingKind ? retryMutation : undefined;
   if (loading) return <><Header/><main className="loading-page"><p role="status">Открываем StudyPath…</p></main></>;
-  if (!view || creating) return <><Header/><Start
+  if (testing && placement) return <><Header/><PlacementTest questions={placement.questions}
+    index={placement.index} answers={placement.answers}
+    move={(index) => setPlacement({...placement, index})}
+    select={(id, option) => setPlacement({...placement, answers: {...placement.answers, [id]: option}})}
+    submit={submitPlacement} busy={busy} paused={paused} error={error} retry={retry}
+    cancel={() => {setTesting(false); clearFeedback(); window.scrollTo(0, 0);}}/></>;
+  if (!view || creating) return <><Header/><Start headingRef={pageHeading}
+    resumePlacement={placement?.datasetId === datasetId && Object.keys(placement.answers).length > 0}
     datasets={datasets} datasetId={datasetId} setDatasetId={setDatasetId} profile={profile} setProfile={setProfile}
     budget={startBudget} setBudget={(value) => {setStartBudget(value); setIssues([]);}} busy={busy} paused={paused}
-    error={error} budgetError={issue("/budget_minutes")} validation={validation} create={create} retry={retry}
+    error={error} budgetError={issue("/budget_minutes")} validation={validation} create={() => void create()} retry={retry}
     back={view ? () => {setCreating(false); clearFeedback();} : undefined}
   /></>;
 
@@ -352,7 +409,7 @@ export default function App() {
           }}><Icon name="plus"/> Новая попытка</button>
         </div>
         <nav aria-label="Разделы StudyPath">
-          {(Object.keys(pages) as Page[]).map((key) => <button type="button" key={key} className="nav-link"
+          {(Object.keys(pages) as Page[]).filter((key) => key !== "placement" || view.placement).map((key) => <button type="button" key={key} className="nav-link"
             aria-current={page === key ? "page" : undefined} disabled={busy} onClick={() => navigate(key)}>
             <Icon name={pages[key].icon}/>{pages[key].label}
           </button>)}
@@ -363,7 +420,7 @@ export default function App() {
 
     <main className={`main page-${page}`}>
       <header className="page-heading">
-        <h1>{pages[page].label}</h1>
+        <h1 ref={pageHeading} tabIndex={-1}>{pages[page].label}</h1>
         {page === "inputs" && <p>Настройте время, цели и оценки. После сохранения StudyPath обновит планы.</p>}
         {page === "goals" && <p>Сравните маршрут до одной темы и план, который распределяет время между целями.</p>}
         {page === "experiments" && <p>Сравните три способа планирования на одних и тех же учебных сценариях.</p>}
@@ -371,6 +428,8 @@ export default function App() {
       {error && <Alert message={error} retry={retry} busy={busy} focus={page === "inputs"}/>}
       {page === "attempt" && <Attempt view={view} events={events} task={task} answer={answer} setAnswer={setAnswer}
         result={result} busy={paused} openTask={openTask} send={submitAnswer} clearResult={() => setResult(null)}/>}
+      {page === "placement" && view.placement && <PlacementResult report={view.placement}
+        threshold={view.mastery_threshold} status={view.recommendation.status} start={() => navigate("attempt")} editBudget={() => navigate("inputs")}/>}
       {page === "goals" && <Goals view={view} edit={() => navigate("inputs")}/>}
       {page === "inputs" && draft && <Inputs view={view} draft={draft} change={changeDraft} removeGoal={removeGoal}
         issue={issue} validation={validation} save={saveInputs} openPlans={() => navigate("goals")}

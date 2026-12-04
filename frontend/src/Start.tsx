@@ -1,13 +1,15 @@
-import {useRef} from "react";
-import type {Dataset, DatasetId, Profile} from "./types";
+import {useRef, type Ref} from "react";
+import type {Dataset, DatasetId, StartMode} from "./types";
 import {Alert, Field, Icon, useInvalidFocus} from "./ui";
 
 type Props = {
+  headingRef: Ref<HTMLHeadingElement>;
+  resumePlacement: boolean;
   datasets: Dataset[];
   datasetId: DatasetId;
   setDatasetId: (id: DatasetId) => void;
-  profile: Profile;
-  setProfile: (profile: Profile) => void;
+  profile: StartMode;
+  setProfile: (profile: StartMode) => void;
   budget: string;
   setBudget: (value: string) => void;
   busy: boolean;
@@ -25,14 +27,15 @@ const fallbackSets = [
   {id: "extended-a-e", title: "Расширенный набор A–E"},
 ];
 
-export function Start({datasets, datasetId, setDatasetId, profile, setProfile, budget, setBudget, busy, paused,
+export function Start({headingRef, resumePlacement, datasets, datasetId, setDatasetId, profile, setProfile, budget, setBudget, busy, paused,
   error, budgetError, validation, create, retry, back}: Props) {
   const form = useRef<HTMLFormElement>(null);
   useInvalidFocus(form, validation, paused);
   const dataset = datasets.find((item) => item.id === datasetId);
+  const testAction = resumePlacement ? "Продолжить входной тест" : "Начать входной тест";
   return <main className="start-page">
     <header className="page-heading start-heading">
-      <h1>Начните подготовку</h1>
+      <h1 ref={headingRef} tabIndex={-1}>Начните подготовку</h1>
       <p>Проверьте знания и узнайте, какие темы можно освоить за отведённое время.</p>
     </header>
     {error && <Alert message={error} retry={retry} busy={busy}/>}
@@ -46,6 +49,10 @@ export function Start({datasets, datasetId, setDatasetId, profile, setProfile, b
         </Field>
         <fieldset className="profile-picker" disabled={paused}>
           <legend>Начальные оценки</legend>
+          <label className="radio-option">
+            <input type="radio" name="profile" checked={profile === "placement"} onChange={() => setProfile("placement")}/>
+            <span><strong>Входной тест</strong><small>Ответьте на вопросы по всем темам и получите план с разбором ошибок.</small></span>
+          </label>
           <label className="radio-option">
             <input type="radio" name="profile" checked={profile === "preset"} onChange={() => setProfile("preset")}/>
             <span><strong>С готовыми оценками</strong><small>Сразу перейдите к доступным занятиям.</small></span>
@@ -61,7 +68,7 @@ export function Start({datasets, datasetId, setDatasetId, profile, setProfile, b
         </Field>
         <div className="start-actions">
           <button type="submit" className="button primary" disabled={paused}>
-            {busy ? "Создаём попытку…" : "Начать попытку"}<Icon name="arrow"/>
+            {busy ? "Подготавливаем…" : profile === "placement" ? testAction : "Начать попытку"}<Icon name="arrow"/>
           </button>
           {back && <button type="button" className="button text-button" disabled={paused} onClick={back}>Вернуться</button>}
         </div>
