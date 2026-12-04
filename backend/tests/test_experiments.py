@@ -1,9 +1,12 @@
 import hashlib
 import json
 from copy import deepcopy
+from fractions import Fraction
+from functools import cache
 from itertools import product
 from random import Random
 
+import pytest
 from fastapi.testclient import TestClient
 
 from backend.catalog import DATA_DIR, REPORT_PATH
@@ -33,6 +36,25 @@ def test_experiment_api_serves_report_and_pending(client, tmp_path):
     app = create_app(tmp_path / "pending.sqlite3", tmp_path / "missing-report.json")
     with TestClient(app) as pending_client:
         assert pending_client.get(f"{API}/experiments").json() == {"status": "pending", "report": None}
+
+
+@pytest.mark.parametrize("damage", ["incomplete", "duplicate", "wrong summary", "stale inputs"])
+def test_experiment_api_rejects_an_invalid_published_report(tmp_path, damage):
+    report = read_json(REPORT_PATH)
+    if damage == "incomplete":
+        report = {}
+    elif damage == "duplicate":
+        report["runs"][0] = report["runs"][1]
+    elif damage == "wrong summary":
+        report["summaries"][0]["matched_oracle_count"] = 12
+    else:
+        report["input_revision"] = "0" * 64
+    path = tmp_path / "report.json"
+    path.write_text(json.dumps(report), encoding="utf-8")
+    with TestClient(create_app(tmp_path / "damaged.sqlite3", path)) as client:
+        response = client.get(f"{API}/experiments")
+        assert response.status_code == 500
+        assert response.json()["error"]["code"] == "internal_error"
 
 
 def test_published_experiment_reproduces_all_deterministic_results():
@@ -105,3 +127,87 @@ def test_cp_sat_matches_independent_oracle_on_varied_small_dags():
             "goals": [{"topic_id": topic, "weight": rng.randint(1, 4)} for topic in rng.sample(ids, 4)],
         }
         assert mode_c(*prepare_mode(snapshot)) == solve_oracle(snapshot)
+
+
+def feasible_steps(topics, learned, remaining):
+    return sorted(
+        topic["id"] for topic in topics.values()
+        if topic["id"] not in learned and topic["duration_minutes"] <= remaining
+        and learned.issuperset(topic["prerequisite_ids"])
+    )
+
+
+def search_sequences(topics, weights, learned, remaining):
+    # This audit search follows executable prefixes instead of enumerating subsets.
+    @cache
+    def visit(completed, budget):
+        best = (-sum(weights.get(topic, 0) for topic in completed), 0, ())
+        for topic in feasible_steps(topics, completed, budget):
+            minutes = topics[topic]["duration_minutes"]
+            weight, future_minutes, tail = visit(completed | {topic}, budget - minutes)
+            best = min(best, (weight, minutes + future_minutes, (topic, *tail)))
+        return best
+
+    weight, minutes, route = visit(learned, remaining)
+    return -weight, minutes, list(route)
+
+
+def prescribed_route(mode, topics, weights, learned, remaining):
+    result = []
+    while True:
+        if mode == "A":
+            route = feasible_steps(topics, learned, remaining)[:1]
+        else:
+            choices = []
+            for goal in weights.keys() - learned:
+                _, cost, path = search_sequences(topics, {goal: 1}, learned, remaining)
+                if path:
+                    choices.append((-Fraction(weights[goal], cost), goal, path))
+            route = min(choices)[2] if choices else []
+        if not route:
+            return result
+        result.extend(route)
+        learned = learned.union(route)
+        remaining -= sum(topics[topic]["duration_minutes"] for topic in route)
+
+
+def test_independent_audit_of_every_published_run():
+    snapshots = read_json(REPORT_PATH.parent / "inputs.json")["snapshots"]
+    separate_oracle = read_json(REPORT_PATH.parent / "oracle.json")["runs"]
+    report_rows = read_json(REPORT_PATH)["runs"]
+    for index, snapshot in enumerate(snapshots):
+        topics = {topic["id"]: topic for topic in snapshot["topics"]}
+        weights = {goal["topic_id"]: goal["weight"] for goal in snapshot["goals"]}
+        learned = frozenset(topic for topic, score in snapshot["scores"].items() if score is not None and score >= 70)
+        budget = snapshot["budget_minutes"]
+        weight, minutes, route = search_sequences(topics, weights, learned, budget)
+        expected = {
+            "step_topic_ids": route, "achieved_goal_ids": sorted(weights.keys() & learned.union(route)),
+            "total_weight": weight, "total_minutes": minutes,
+        }
+        assert separate_oracle[index]["expected"] == expected
+        for row in report_rows[index * 3:(index + 1) * 3]:
+            assert (row["profile_id"], row["scenario"], row["budget_minutes"]) == (
+                snapshot["profile_id"], snapshot["scenario"], budget,
+            )
+            assert row["expected"] == expected
+            actual = row["actual"]
+            steps = actual["step_topic_ids"]
+            mode = row["mode"]
+            assert steps == (route if mode == "C" else prescribed_route(mode, topics, weights, learned, budget))
+
+            current, remaining = learned, budget
+            for topic in steps:
+                assert topic in feasible_steps(topics, current, remaining)
+                remaining -= topics[topic]["duration_minutes"]
+                current = current | {topic}
+            achieved = sorted(weights.keys() & current)
+            assert actual["achieved_goal_ids"] == achieved
+            assert actual["total_minutes"] == budget - remaining
+            assert actual["total_weight"] == sum(weights[goal] for goal in achieved)
+            gap = weight - actual["total_weight"]
+            minutes_gap = actual["total_minutes"] - minutes if gap == 0 else None
+            assert row["metrics"]["valid"] is True
+            assert row["metrics"]["weight_gap"] == gap
+            assert row["metrics"]["minutes_gap_at_equal_weight"] == minutes_gap
+            assert row["metrics"]["matches_oracle"] == (gap == 0 and minutes_gap == 0)

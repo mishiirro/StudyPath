@@ -1,11 +1,11 @@
-import json
 import logging
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, FastAPI, Query, Request
+from fastapi import APIRouter, Depends, FastAPI, Query, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
@@ -14,12 +14,38 @@ from starlette.exceptions import HTTPException
 from .catalog import REPORT_PATH, ROOT, load_datasets, load_tasks
 from .db import Database
 from .errors import ApiError, field_error, invalid_fields, pointer
+from .http import JSONRoute, reject_duplicate_query_fields, reject_query_fields
 from .planning import CalculationError
+from .reports import ExperimentPending, ExperimentReady, experiment_view
 from .schemas import CanonicalUUID, CreateSession, EditInputs, ResetSession, SubmitAnswer, TopicId
-from .service import Response, StudyService
+from .service import StudyService, WriteResult
+from .views import (
+    AnswerResult, DatasetList, ErrorResponse, GoalView, HistoryPage, OptimizeView,
+    RecommendationView, SessionView, TaskView,
+)
 
 logger = logging.getLogger(__name__)
-router = APIRouter(prefix="/api/v1")
+
+ERROR_MODELS = {
+    400: {"model": ErrorResponse, "description": "Некорректный JSON"},
+    404: {"model": ErrorResponse, "description": "Ресурс не найден"},
+    409: {"model": ErrorResponse, "description": "Конфликт запроса с состоянием попытки"},
+    422: {"model": ErrorResponse, "description": "Некорректные поля запроса"},
+    500: {"model": ErrorResponse, "description": "Ошибка сервера или расчёта"},
+}
+COMMON_ERRORS = {code: ERROR_MODELS[code] for code in (422, 500)}
+READ_ERRORS = {404: ERROR_MODELS[404]}
+TASK_ERRORS = {code: ERROR_MODELS[code] for code in (404, 409)}
+CREATE_ERRORS = {code: ERROR_MODELS[code] for code in (400, 409)}
+WRITE_ERRORS = {**CREATE_ERRORS, **READ_ERRORS}
+router = APIRouter(
+    prefix="/api/v1", route_class=JSONRoute, responses=COMMON_ERRORS,
+    dependencies=[Depends(reject_query_fields)],
+)
+history_router = APIRouter(
+    prefix="/api/v1", responses={**COMMON_ERRORS, **READ_ERRORS},
+    dependencies=[Depends(reject_duplicate_query_fields)],
+)
 
 FIELD_ERRORS = {
     "missing": ("required", "Заполните обязательное поле"),
@@ -50,86 +76,82 @@ class HistoryQuery(BaseModel):
     limit: Annotated[int, Field(ge=1, le=200)] = 50
 
 
-def json_result(result: Response):
-    status, body = result
-    return JSONResponse(body, status_code=status)
+def write_view(response: Response, result: WriteResult):
+    response.status_code, body = result
+    return body
 
 
-@router.get("/datasets")
+@router.get("/datasets", response_model=DatasetList)
 def datasets(service: Service):
     return service.dataset_views()
 
 
-@router.post("/sessions", status_code=201)
-def create_session(body: CreateSession, service: Service):
-    return json_result(service.create(body))
+@router.post("/sessions", status_code=201, response_model=SessionView, responses=CREATE_ERRORS)
+def create_session(body: CreateSession, service: Service, response: Response):
+    return write_view(response, service.create(body))
 
 
-@router.get("/sessions/{sid}")
+@router.get("/sessions/{sid}", response_model=SessionView, responses=READ_ERRORS)
 def session(sid: CanonicalUUID, service: Service):
     return service.state(sid).view()
 
 
-@router.post("/sessions/{sid}/reset", status_code=201)
-def reset_session(sid: CanonicalUUID, body: ResetSession, service: Service):
-    return json_result(service.reset(sid, body))
+@router.post("/sessions/{sid}/reset", status_code=201, response_model=SessionView, responses=WRITE_ERRORS)
+def reset_session(sid: CanonicalUUID, body: ResetSession, service: Service, response: Response):
+    return write_view(response, service.reset(sid, body))
 
 
-@router.patch("/sessions/{sid}/inputs")
-def update_inputs(sid: CanonicalUUID, body: EditInputs, service: Service):
-    return json_result(service.edit(sid, body))
+@router.patch("/sessions/{sid}/inputs", response_model=SessionView, responses=WRITE_ERRORS)
+def update_inputs(sid: CanonicalUUID, body: EditInputs, service: Service, response: Response):
+    return write_view(response, service.edit(sid, body))
 
 
-@router.get("/sessions/{sid}/diagnostics/tasks/{topic_id}")
+@router.get("/sessions/{sid}/diagnostics/tasks/{topic_id}", response_model=TaskView, responses=TASK_ERRORS)
 def diagnostic_task(sid: CanonicalUUID, topic_id: TopicId, service: Service):
     return service.task_view(sid, topic_id, "diagnostic")
 
 
-@router.post("/sessions/{sid}/diagnostics/answers")
-def diagnostic_answer(sid: CanonicalUUID, body: SubmitAnswer, service: Service):
-    return json_result(service.answer(sid, "diagnostic", body))
+@router.post("/sessions/{sid}/diagnostics/answers", response_model=AnswerResult, responses=WRITE_ERRORS)
+def diagnostic_answer(sid: CanonicalUUID, body: SubmitAnswer, service: Service, response: Response):
+    return write_view(response, service.answer(sid, "diagnostic", body))
 
 
-@router.get("/sessions/{sid}/lesson/tasks/{topic_id}")
+@router.get("/sessions/{sid}/lesson/tasks/{topic_id}", response_model=TaskView, responses=TASK_ERRORS)
 def lesson_task(sid: CanonicalUUID, topic_id: TopicId, service: Service):
     return service.task_view(sid, topic_id, "lesson_check")
 
 
-@router.post("/sessions/{sid}/lesson/answers")
-def lesson_answer(sid: CanonicalUUID, body: SubmitAnswer, service: Service):
-    return json_result(service.answer(sid, "lesson_check", body))
+@router.post("/sessions/{sid}/lesson/answers", response_model=AnswerResult, responses=WRITE_ERRORS)
+def lesson_answer(sid: CanonicalUUID, body: SubmitAnswer, service: Service, response: Response):
+    return write_view(response, service.answer(sid, "lesson_check", body))
 
 
-@router.get("/sessions/{sid}/recommendation")
+@router.get("/sessions/{sid}/recommendation", response_model=RecommendationView, responses=READ_ERRORS)
 def recommendation(sid: CanonicalUUID, service: Service):
     state = service.state(sid)
     return {"session_id": sid, "revision": state.revision, "recommendation": state.recommendation()}
 
 
-@router.get("/sessions/{sid}/plans/goal")
+@router.get("/sessions/{sid}/plans/goal", response_model=GoalView, responses=READ_ERRORS)
 def goal_plan(sid: CanonicalUUID, service: Service):
     state = service.state(sid)
     return {"session_id": sid, "revision": state.revision, "plan": state.goal_plan()}
 
 
-@router.get("/sessions/{sid}/plans/optimize")
+@router.get("/sessions/{sid}/plans/optimize", response_model=OptimizeView, responses=READ_ERRORS)
 def optimize_plan(sid: CanonicalUUID, service: Service):
     state = service.state(sid)
     return {"session_id": sid, "revision": state.revision, "plan": state.optimize_plan()}
 
 
-@router.get("/sessions/{sid}/history")
+@history_router.get("/sessions/{sid}/history", response_model=HistoryPage)
 def session_history(sid: CanonicalUUID, query: Annotated[HistoryQuery, Query()], service: Service):
     return service.history_page(sid, query.after_seq, query.limit)
 
 
-@router.get("/experiments")
+@router.get("/experiments", response_model=ExperimentReady | ExperimentPending)
 def experiments(request: Request):
-    try:
-        report = json.loads(request.app.state.report_path.read_bytes())
-    except FileNotFoundError:
-        return {"status": "pending", "report": None}
-    return {"status": "ready", "report": report}
+    return experiment_view(request.app.state.report_path)
 
 
 def create_app(db_path: Path | None = None, report_path: Path = REPORT_PATH) -> FastAPI:
@@ -148,6 +170,7 @@ def create_app(db_path: Path | None = None, report_path: Path = REPORT_PATH) -> 
 
     app = FastAPI(title="StudyPath", version="1.0.0", lifespan=lifespan)
     app.include_router(router)
+    app.include_router(history_router)
 
     @app.exception_handler(ApiError)
     async def api_error(_request: Request, error: ApiError):
@@ -158,6 +181,13 @@ def create_app(db_path: Path | None = None, report_path: Path = REPORT_PATH) -> 
         issues = error.errors()
         if any(issue["type"] == "json_invalid" for issue in issues):
             return await api_error(request, ApiError(400, "invalid_json", "Тело запроса не является JSON"))
+        if isinstance(error.body, dict) and isinstance(error.body.get("request_id"), str):
+            conflict = await run_in_threadpool(
+                get_service(request).invalid_request_conflict,
+                request.path_params.get("sid"), error.body["request_id"],
+            )
+            if conflict is not None:
+                return await api_error(request, conflict)
         fields = []
         for issue in issues:
             location = list(issue["loc"])

@@ -9,15 +9,13 @@ from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from backend.catalog import DATA_DIR, REPORT_PATH, graph_cycle
+from backend.catalog import EXPERIMENT_INPUT_PATH, REPORT_PATH, graph_cycle
+from backend.reports import SCENARIOS, ExperimentReport
 from backend.schemas import BudgetMinutes, Goal, ScoreMap, StrictModel, Topic
 from backend.state import utc_now
 from experiments.controls import run_controls
 from experiments.modes import MODES, mode_c, prepare_mode
 from experiments.oracle import solve_oracle, valid_plan
-
-SCENARIOS = ("original", "budget_minus_5", "first_c_lesson_failed")
-
 
 class ExperimentProfile(StrictModel):
     id: str
@@ -189,15 +187,17 @@ def build_report(source: Path):
     failed = [control["id"] for control in controls if not control["passed"]]
     if failed:
         raise RuntimeError(f"Failed API controls: {failed}")
+    report = {
+        "generated_at": utc_now(), "input_revision": input_revision,
+        "profiles": profiles, "runs": runs, "summaries": summaries,
+        "controls": controls, "findings": explain_findings(runs),
+    }
+    ExperimentReport.model_validate(report)
     return {
         "inputs.json": {"input_revision": input_revision, "snapshots": inputs},
         "oracle.json": {"input_revision": input_revision, "runs": oracle_rows},
         "runs.json": {"input_revision": input_revision, "runs": runs, "summaries": summaries},
-        "report.json": {
-            "generated_at": utc_now(), "input_revision": input_revision,
-            "profiles": profiles, "runs": runs, "summaries": summaries,
-            "controls": controls, "findings": explain_findings(runs),
-        },
+        "report.json": report,
     }
 
 
@@ -216,7 +216,7 @@ def main():
     parser = argparse.ArgumentParser(description="Run and verify all StudyPath experiment scenarios")
     parser.add_argument("--output-dir", type=Path, default=REPORT_PATH.parent)
     args = parser.parse_args()
-    artifacts = build_report(DATA_DIR / "experiment-profiles.json")
+    artifacts = build_report(EXPERIMENT_INPUT_PATH)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     for name, value in artifacts.items():
         write_json(args.output_dir / name, value)

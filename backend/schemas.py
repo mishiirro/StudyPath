@@ -1,4 +1,4 @@
-from typing import Annotated, Literal
+from typing import Annotated, Literal, TypeVar
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints, field_validator
 from pydantic_core import PydanticCustomError
@@ -16,6 +16,9 @@ ScoreMap = dict[TopicId, Score]
 BudgetMinutes = Annotated[int, Field(ge=0, le=MAX_MINUTES)]
 DurationMinutes = Annotated[int, Field(ge=1, le=MAX_MINUTES)]
 TaskKind = Literal["diagnostic", "lesson_check"]
+T = TypeVar("T")
+# Default factories leave omitted PATCH values unset while the input schema stays non-null.
+PatchField = Annotated[T, Field(default_factory=lambda: None)]
 
 
 def title_length(value: str) -> str:
@@ -84,22 +87,22 @@ def reject_null(value):
 
 class TopicEdit(StrictModel):
     topic_id: TopicId
-    title: Title | None = None
-    duration_minutes: DurationMinutes | None = None
-    prerequisite_ids: list[TopicId] | None = None
+    title: PatchField[Title]
+    duration_minutes: PatchField[DurationMinutes]
+    prerequisite_ids: PatchField[list[TopicId]]
 
-    _reject_null = field_validator("title", "duration_minutes", "prerequisite_ids")(reject_null)
+    _reject_null = field_validator("title", "duration_minutes", "prerequisite_ids", mode="before")(reject_null)
 
 
 class EditInputs(Mutation):
-    budget_minutes: BudgetMinutes | None = None
-    topic_edits: list[TopicEdit] | None = None
-    score_updates: ScoreMap | None = None
+    budget_minutes: PatchField[BudgetMinutes]
+    topic_edits: PatchField[list[TopicEdit]]
+    score_updates: PatchField[ScoreMap]
     goal_topic_id: TopicId | None = None
-    weighted_goals: list[Goal] | None = None
+    weighted_goals: PatchField[list[Goal]]
 
     _reject_null = field_validator(
-        "budget_minutes", "topic_edits", "score_updates", "weighted_goals"
+        "budget_minutes", "topic_edits", "score_updates", "weighted_goals", mode="before"
     )(reject_null)
 
 

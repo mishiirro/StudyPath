@@ -7,6 +7,7 @@ from .schemas import Dataset, DatasetId, Goal, Task, Topic
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
+EXPERIMENT_INPUT_PATH = DATA_DIR / "experiment-profiles.json"
 REPORT_PATH = ROOT / "experiments" / "results" / "report.json"
 DATASET_IDS: tuple[DatasetId, ...] = ("base-a-d", "extended-a-e")
 

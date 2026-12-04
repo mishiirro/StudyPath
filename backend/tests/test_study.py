@@ -6,6 +6,47 @@ import pytest
 from conftest import mutation, new_session, task_answer
 
 
+@pytest.mark.parametrize(("topic", "diagnostic_answer", "lesson_answer", "minutes"), [
+    ("A", "5", "6", 10),
+    ("B", "True", "2", 15),
+    ("C", "4", "9", 20),
+    ("D", "12", "9", 10),
+    ("E", "2", "2", 15),
+])
+def test_both_tasks_for_each_topic(client, topic, diagnostic_answer, lesson_answer, minutes):
+    url, blank = new_session(client, 0, dataset="extended-a-e", profile="blank")
+    diagnostic = client.get(f"{url}/diagnostics/tasks/{topic}").json()
+    assert diagnostic["prompt"] and diagnostic["instructions"] is None
+    assert "answer" not in diagnostic and "explanation" not in diagnostic
+    assert diagnostic["cost_minutes"] == 0
+    assessment = client.post(f"{url}/diagnostics/answers", json=mutation(
+        blank, task_id=diagnostic["task_id"], answer=f" {diagnostic_answer} "
+    ))
+    assert assessment.status_code == 200
+    result = assessment.json()
+    assert result["correct"] and result["previous_score"] is None and result["score"] == 100
+    assert result["explanation"] and result["session"]["budget"] == blank["budget"]
+
+    prepared = client.patch(f"{url}/inputs", json=mutation(
+        result["session"], budget_minutes=minutes, score_updates={**dict.fromkeys("ABCDE", 70), topic: 0},
+    ))
+    assert prepared.status_code == 200
+    lesson = client.get(f"{url}/lesson/tasks/{topic}").json()
+    assert lesson["prompt"] and lesson["instructions"] and lesson["task_id"] != diagnostic["task_id"]
+    assert "answer" not in lesson and "explanation" not in lesson
+    assert lesson["cost_minutes"] == minutes
+    checked = client.post(f"{url}/lesson/answers", json=mutation(
+        prepared.json(), task_id=lesson["task_id"], answer=lesson_answer,
+    ))
+    assert checked.status_code == 200
+    result = checked.json()
+    assert result["correct"] and result["previous_score"] == 0 and result["score"] == 100
+    assert result["explanation"] and result["minutes_charged"] == minutes
+    assert result["session"]["budget"] == {
+        "total_minutes": minutes, "spent_minutes": minutes, "remaining_minutes": 0,
+    }
+
+
 def test_diagnostics_zero_and_unknown_have_different_availability(client):
     url, view = new_session(client, 15, profile="blank")
     recommendation = view["recommendation"]

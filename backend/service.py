@@ -7,8 +7,9 @@ from .db import Database, history, receipts, sessions
 from .errors import ApiError
 from .schemas import CreateSession, Dataset, EditInputs, Mutation, Profile, ResetSession, SubmitAnswer, Task, TaskKind
 from .state import SessionState, edit_inputs, utc_now
+from .views import AnswerResult, SessionView
 
-Response = tuple[int, dict]
+WriteResult = tuple[int, SessionView | AnswerResult]
 
 
 class StudyService:
@@ -37,32 +38,50 @@ class StudyService:
         if mutation.expected_revision != state.revision:
             raise ApiError(409, "revision_conflict", "Попытка уже изменилась", revision=state.revision)
 
+    @staticmethod
+    def _receipt(connection: Connection, sid: str | None, request_id: str):
+        scope = "create" if sid is None else sid
+        return connection.execute(select(receipts).where(
+            receipts.c.scope == scope, receipts.c.request_id == request_id
+        )).one_or_none()
+
+    @staticmethod
+    def _request_conflict(state: SessionState | None):
+        return ApiError(
+            409, "request_id_conflict", "Этот ключ уже связан с другим запросом",
+            revision=state.revision if state is not None else None,
+        )
+
+    def invalid_request_conflict(self, sid: str | None, request_id: str) -> ApiError | None:
+        with self.db.transaction() as connection:
+            if self._receipt(connection, sid, request_id) is None:
+                return None
+            state = self._state(connection, sid) if sid is not None else None
+            return self._request_conflict(state)
+
     def _write(
         self, sid: str | None, operation: str, request: CreateSession | Mutation,
-        action: Callable[[Connection, SessionState | None], Response],
-    ) -> Response:
+        view_type: type[SessionView] | type[AnswerResult],
+        action: Callable[[Connection, SessionState | None], tuple[int, dict]],
+    ) -> WriteResult:
         scope = "create" if sid is None else sid
         payload = request.model_dump(exclude_unset=True)
         with self.db.transaction(write=True) as connection:
             state = self._state(connection, sid) if sid is not None else None
-            saved = connection.execute(select(receipts).where(
-                receipts.c.scope == scope, receipts.c.request_id == request.request_id
-            )).one_or_none()
+            saved = self._receipt(connection, sid, request.request_id)
             if saved is not None:
                 if saved.operation != operation or saved.payload != payload:
-                    raise ApiError(
-                        409, "request_id_conflict", "Этот ключ уже связан с другим запросом",
-                        revision=state.revision if state is not None else None,
-                    )
-                return saved.response_status, saved.response_body
+                    raise self._request_conflict(state)
+                return saved.response_status, view_type.model_validate(saved.response_body)
             if state is not None:
                 self._check_revision(state, request)
             status, body = action(connection, state)
+            view = view_type.model_validate(body)
             connection.execute(insert(receipts).values(
                 scope=scope, request_id=request.request_id, operation=operation, payload=payload,
-                response_status=status, response_body=body,
+                response_status=status, response_body=view.model_dump(mode="json"),
             ))
-            return status, body
+            return status, view
 
     @staticmethod
     def _record(connection: Connection, state: SessionState, event: dict):
@@ -76,7 +95,7 @@ class StudyService:
     def _start(
         self, connection: Connection, dataset: Dataset, profile: Profile, budget: int,
         reset_from: str | None = None,
-    ) -> Response:
+    ) -> tuple[int, dict]:
         state = SessionState.start(dataset, profile, budget)
         connection.execute(insert(sessions).values(
             session_id=state.session_id, snapshot=state.model_dump()
@@ -87,18 +106,18 @@ class StudyService:
         })
         return 201, state.view()
 
-    def create(self, request: CreateSession) -> Response:
-        return self._write(None, "create", request, lambda connection, _state: self._start(
+    def create(self, request: CreateSession) -> WriteResult:
+        return self._write(None, "create", request, SessionView, lambda connection, _state: self._start(
             connection, self.datasets[request.dataset_id], request.profile, request.budget_minutes
         ))
 
-    def reset(self, sid: str, request: ResetSession) -> Response:
+    def reset(self, sid: str, request: ResetSession) -> WriteResult:
         def reset_attempt(connection, state):
             return self._start(
                 connection, self.datasets[state.dataset_id], request.profile, request.budget_minutes, sid
             )
 
-        return self._write(sid, "reset", request, reset_attempt)
+        return self._write(sid, "reset", request, SessionView, reset_attempt)
 
     def _save_change(self, connection: Connection, state: SessionState, event: dict):
         state.revision += 1
@@ -108,13 +127,13 @@ class StudyService:
         ))
         return self._record(connection, state, event)
 
-    def edit(self, sid: str, request: EditInputs) -> Response:
+    def edit(self, sid: str, request: EditInputs) -> WriteResult:
         def apply_edit(connection, state):
             changes = edit_inputs(state, request)
             self._save_change(connection, state, {"type": "inputs_updated", "changes": changes})
             return 200, state.view()
 
-        return self._write(sid, "edit_inputs", request, apply_edit)
+        return self._write(sid, "edit_inputs", request, SessionView, apply_edit)
 
     @staticmethod
     def _task_cost(state: SessionState, task: Task):
@@ -139,7 +158,7 @@ class StudyService:
             "answer_kind": "text", "cost_minutes": self._task_cost(state, task),
         }
 
-    def answer(self, sid: str, kind: TaskKind, request: SubmitAnswer) -> Response:
+    def answer(self, sid: str, kind: TaskKind, request: SubmitAnswer) -> WriteResult:
         def apply_answer(connection, state):
             task = self.tasks_by_id.get(request.task_id)
             if task is None or task.kind != kind or task.topic_id not in state.scores:
@@ -159,7 +178,7 @@ class StudyService:
                 **details, "kind": kind, "event_seq": seq, "session": state.view(),
             }
 
-        return self._write(sid, kind, request, apply_answer)
+        return self._write(sid, kind, request, AnswerResult, apply_answer)
 
     def history_page(self, sid: str, after_seq: int, limit: int):
         with self.db.transaction() as connection:
