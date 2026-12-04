@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints, model_validator
 
-from .catalog import EXPERIMENT_INPUT_PATH
+from .catalog import EXPERIMENT_INPUT_PATH, read_experiment_inputs
 from .errors import ApiError
 from .schemas import BudgetMinutes, StrictModel, TopicId
 from .views import Timestamp
@@ -115,7 +115,7 @@ def experiment_view(report_path: Path) -> ExperimentPending | ExperimentReady:
 
     try:
         report = ExperimentReport.model_validate_json(raw)
-        source_revision = sha256(EXPERIMENT_INPUT_PATH.read_bytes()).hexdigest()
+        source_revision = sha256(read_experiment_inputs(EXPERIMENT_INPUT_PATH)).hexdigest()
         if report.input_revision != source_revision:
             raise ValueError("The report input revision differs from the current experiment inputs")
     except (ValueError, OSError) as error:

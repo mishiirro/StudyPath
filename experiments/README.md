@@ -26,11 +26,12 @@
 
 ```powershell
 .venv/Scripts/python.exe -m experiments.run
+.venv/Scripts/python.exe -m experiments.oracle
 .venv/Scripts/python.exe -m pytest -q backend/tests
 git rev-parse HEAD
 ```
 
-Стенд сохраняет файлы в `experiments/results/`. Чтобы воспроизвести в другом каталоге, передай `--output-dir <путь>`. SHA-256 входного JSON доступен в `input_revision`. При повторном запуске меняются отметка времени `generated_at` и измеренное время режимов `runtime_ms`.
+Стенд сохраняет файлы в `experiments/results/`. Чтобы воспроизвести в другом каталоге, передай `--output-dir <путь>`, затем запусти `python -m experiments.oracle <путь>`. Команда эталона перебирает подмножества и проверяет сохранённые планы и метрики с помощью стандартной библиотеки Python. `input_revision` хранит SHA-256 входного JSON с окончаниями строк LF, как в Git. При повторном запуске меняются отметка времени `generated_at` и измеренное время режимов `runtime_ms`.
 
 | Файл | Содержимое |
 | --- | --- |

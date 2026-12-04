@@ -9,7 +9,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from backend.catalog import EXPERIMENT_INPUT_PATH, REPORT_PATH, graph_cycle
+from backend.catalog import EXPERIMENT_INPUT_PATH, REPORT_PATH, graph_cycle, read_experiment_inputs
 from backend.reports import SCENARIOS, ExperimentReport
 from backend.schemas import BudgetMinutes, Goal, ScoreMap, StrictModel, Topic
 from backend.state import utc_now
@@ -159,7 +159,7 @@ def explain_findings(runs):
 
 
 def build_report(source: Path):
-    raw = source.read_bytes()
+    raw = read_experiment_inputs(source)
     data = ExperimentInputs.model_validate_json(raw)
     profiles = [profile.id for profile in data.profiles]
     if list(SCENARIOS) != data.scenario_ids or len(set(profiles)) != len(profiles):

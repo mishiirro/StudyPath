@@ -9,10 +9,11 @@ from random import Random
 import pytest
 from fastapi.testclient import TestClient
 
+from backend import reports
 from backend.catalog import DATA_DIR, REPORT_PATH
 from backend.main import create_app
 from experiments.modes import mode_c, prepare_mode
-from experiments.oracle import solve_oracle, valid_plan
+from experiments.oracle import solve_oracle, valid_plan, verify_results
 from experiments.run import SCENARIOS, build_report
 from conftest import API
 
@@ -60,7 +61,7 @@ def test_experiment_api_rejects_an_invalid_published_report(tmp_path, damage):
 def test_published_experiment_reproduces_all_deterministic_results():
     source = DATA_DIR / "experiment-profiles.json"
     generated = build_report(source)
-    revision = hashlib.sha256(source.read_bytes()).hexdigest()
+    revision = hashlib.sha256(source.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     for filename, artifact in generated.items():
         published = read_json(REPORT_PATH.parent / filename)
         assert published["input_revision"] == revision
@@ -82,6 +83,22 @@ def test_published_experiment_reproduces_all_deterministic_results():
     assert greedy["expected"]["step_topic_ids"] == ["D", "F"]
     assert greedy["expected"]["total_weight"] == 20
     assert greedy["metrics"]["minutes_gap_at_equal_weight"] is None
+
+
+def test_report_revision_survives_crlf_checkout_but_detects_input_changes(client, tmp_path, monkeypatch):
+    source = tmp_path / "experiment-profiles.json"
+    original = (DATA_DIR / source.name).read_bytes().replace(b"\r\n", b"\n")
+    source.write_bytes(original.replace(b"\n", b"\r\n"))
+    monkeypatch.setattr(reports, "EXPERIMENT_INPUT_PATH", source)
+    published = read_json(REPORT_PATH)
+    assert client.get(f"{API}/experiments").json() == {"status": "ready", "report": published}
+    generated = build_report(source)["report.json"]
+    assert without_timings(generated) == without_timings(published)
+
+    source.write_bytes(source.read_bytes().replace(b'"budget_minutes": 60', b'"budget_minutes": 61', 1))
+    response = client.get(f"{API}/experiments")
+    assert response.status_code == 500
+    assert response.json()["error"]["code"] == "internal_error"
 
 
 def test_failure_scenarios_use_the_same_snapshot_for_all_modes():
@@ -110,6 +127,10 @@ def test_oracle_validates_steps_and_metrics_independently():
     assert not valid_plan(snapshot, {**plan, "step_topic_ids": list(reversed(plan["step_topic_ids"]))})
     assert not valid_plan(snapshot, {**plan, "total_weight": plan["total_weight"] + 1})
     assert not valid_plan({**snapshot, "budget_minutes": plan["total_minutes"] - 1}, plan)
+
+
+def test_standalone_oracle_checks_all_artifacts():
+    assert verify_results(REPORT_PATH.parent) == {"A": 4, "B": 10, "C": 12}
 
 
 def test_cp_sat_matches_independent_oracle_on_varied_small_dags():

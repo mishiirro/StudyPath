@@ -1,6 +1,6 @@
 import {MockApi} from "./mockApi";
 import {ApiError} from "./errors";
-import type {AnswerResult,CreateSession,Dataset,EditInputs,ExperimentView,HistoryPage,Id,SessionView,SubmitAnswer,TaskKind,TaskView} from "./types";
+import type {AnswerResult,CreateSession,Dataset,EditInputs,ExperimentView,HistoryEvent,HistoryPage,Id,SessionView,SubmitAnswer,TaskKind,TaskView} from "./types";
 export interface StudyApi {
  getDatasets():Promise<Dataset[]>;createSession(body:CreateSession):Promise<SessionView>;getSession(id:Id):Promise<SessionView>;
  getTask(id:Id,kind:TaskKind,topic:string):Promise<TaskView>;submitAnswer(id:Id,kind:TaskKind,body:SubmitAnswer):Promise<AnswerResult>;
@@ -25,3 +25,14 @@ export const newRequestId=()=>typeof crypto!=="undefined"&&"randomUUID"in crypto
 export const makeMutation=(expected_revision:number)=>({request_id:newRequestId(),expected_revision});
 export const apiMode:"mock"|"http"=import.meta.env.VITE_API_MODE==="mock"?"mock":"http";
 export const api:StudyApi=apiMode==="mock"?new MockApi():new HttpApi(import.meta.env.VITE_API_BASE_URL||"/api/v1");
+
+export async function historyFor(view: SessionView): Promise<HistoryEvent[]> {
+ const events: HistoryEvent[] = [];
+ let after: number | null = 0;
+ while (after !== null) {
+  const page = await api.getHistory(view.session_id, after);
+  events.push(...page.events.filter((event) => event.revision <= view.revision));
+  after = events[events.length - 1]?.revision === view.revision ? null : page.next_after_seq;
+ }
+ return events;
+}

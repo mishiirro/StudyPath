@@ -12,6 +12,11 @@ REPORT_PATH = ROOT / "experiments" / "results" / "report.json"
 DATASET_IDS: tuple[DatasetId, ...] = ("base-a-d", "extended-a-e")
 
 
+def read_experiment_inputs(source: Path) -> bytes:
+    # Match the LF bytes stored in Git when an existing Windows checkout still has CRLF.
+    return source.read_bytes().replace(b"\r\n", b"\n")
+
+
 def graph_cycle(topics: list[Topic]) -> list[str]:
     graph = {topic.id: topic.prerequisite_ids for topic in topics}
     try:
