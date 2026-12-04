@@ -1,0 +1,5 @@
+fastapi==0.165.1
+ortools==9.15.6755
+pydantic==2.14.4
+SQLAlchemy==2.1.9
+uvicorn==0.55.0

@@ -1,0 +1,175 @@
+from collections.abc import Callable
+
+from sqlalchemy import insert, select, update
+from sqlalchemy.engine import Connection
+
+from .db import Database, history, receipts, sessions
+from .errors import ApiError
+from .schemas import CreateSession, Dataset, EditInputs, Mutation, Profile, ResetSession, SubmitAnswer, Task, TaskKind
+from .state import SessionState, edit_inputs, utc_now
+
+Response = tuple[int, dict]
+
+
+class StudyService:
+    def __init__(self, db: Database, datasets, tasks):
+        self.db = db
+        self.datasets = datasets
+        self.tasks = tasks
+        self.tasks_by_id = {task.task_id: task for task in tasks.values()}
+
+    def dataset_views(self):
+        return {"datasets": [dataset.model_dump() for dataset in self.datasets.values()]}
+
+    @staticmethod
+    def _state(connection: Connection, sid: str):
+        snapshot = connection.scalar(select(sessions.c.snapshot).where(sessions.c.session_id == sid))
+        if snapshot is None:
+            raise ApiError(404, "session_not_found", "Попытка не найдена")
+        return SessionState.model_validate(snapshot)
+
+    def state(self, sid: str):
+        with self.db.transaction() as connection:
+            return self._state(connection, sid)
+
+    @staticmethod
+    def _check_revision(state: SessionState, mutation: Mutation):
+        if mutation.expected_revision != state.revision:
+            raise ApiError(409, "revision_conflict", "Попытка уже изменилась", revision=state.revision)
+
+    def _write(
+        self, sid: str | None, operation: str, request: CreateSession | Mutation,
+        action: Callable[[Connection, SessionState | None], Response],
+    ) -> Response:
+        scope = "create" if sid is None else sid
+        payload = request.model_dump(exclude_unset=True)
+        with self.db.transaction(write=True) as connection:
+            state = self._state(connection, sid) if sid is not None else None
+            saved = connection.execute(select(receipts).where(
+                receipts.c.scope == scope, receipts.c.request_id == request.request_id
+            )).one_or_none()
+            if saved is not None:
+                if saved.operation != operation or saved.payload != payload:
+                    raise ApiError(
+                        409, "request_id_conflict", "Этот ключ уже связан с другим запросом",
+                        revision=state.revision if state is not None else None,
+                    )
+                return saved.response_status, saved.response_body
+            if state is not None:
+                self._check_revision(state, request)
+            status, body = action(connection, state)
+            connection.execute(insert(receipts).values(
+                scope=scope, request_id=request.request_id, operation=operation, payload=payload,
+                response_status=status, response_body=body,
+            ))
+            return status, body
+
+    @staticmethod
+    def _record(connection: Connection, state: SessionState, event: dict):
+        seq = state.revision
+        connection.execute(insert(history).values(session_id=state.session_id, seq=seq, event={
+            "seq": seq, "revision": state.revision, "occurred_at": state.updated_at,
+            **event, "budget": state.budget(),
+        }))
+        return seq
+
+    def _start(
+        self, connection: Connection, dataset: Dataset, profile: Profile, budget: int,
+        reset_from: str | None = None,
+    ) -> Response:
+        state = SessionState.start(dataset, profile, budget)
+        connection.execute(insert(sessions).values(
+            session_id=state.session_id, snapshot=state.model_dump()
+        ))
+        self._record(connection, state, {
+            "type": "session_started", "dataset_id": dataset.id,
+            "profile": profile, "reset_from_session_id": reset_from,
+        })
+        return 201, state.view()
+
+    def create(self, request: CreateSession) -> Response:
+        return self._write(None, "create", request, lambda connection, _state: self._start(
+            connection, self.datasets[request.dataset_id], request.profile, request.budget_minutes
+        ))
+
+    def reset(self, sid: str, request: ResetSession) -> Response:
+        def reset_attempt(connection, state):
+            return self._start(
+                connection, self.datasets[state.dataset_id], request.profile, request.budget_minutes, sid
+            )
+
+        return self._write(sid, "reset", request, reset_attempt)
+
+    def _save_change(self, connection: Connection, state: SessionState, event: dict):
+        state.revision += 1
+        state.updated_at = utc_now()
+        connection.execute(update(sessions).where(sessions.c.session_id == state.session_id).values(
+            snapshot=state.model_dump()
+        ))
+        return self._record(connection, state, event)
+
+    def edit(self, sid: str, request: EditInputs) -> Response:
+        def apply_edit(connection, state):
+            changes = edit_inputs(state, request)
+            self._save_change(connection, state, {"type": "inputs_updated", "changes": changes})
+            return 200, state.view()
+
+        return self._write(sid, "edit_inputs", request, apply_edit)
+
+    @staticmethod
+    def _task_cost(state: SessionState, task: Task):
+        if task.kind == "diagnostic":
+            if state.scores[task.topic_id] is None:
+                return 0
+            message = "Тема уже диагностирована"
+        else:
+            if task.topic_id in state.recommendation()["eligible_topic_ids"]:
+                return next(topic.duration_minutes for topic in state.topics if topic.id == task.topic_id)
+            message = "Занятие сейчас недоступно"
+        raise ApiError(409, "task_unavailable", message, revision=state.revision)
+
+    def task_view(self, sid: str, topic_id: str, kind: TaskKind):
+        state = self.state(sid)
+        if topic_id not in state.scores:
+            raise ApiError(404, "topic_not_found", "Тема не найдена")
+        task = self.tasks[topic_id, kind]
+        return {
+            "session_id": sid, "revision": state.revision,
+            **task.model_dump(exclude={"answer", "explanation"}),
+            "answer_kind": "text", "cost_minutes": self._task_cost(state, task),
+        }
+
+    def answer(self, sid: str, kind: TaskKind, request: SubmitAnswer) -> Response:
+        def apply_answer(connection, state):
+            task = self.tasks_by_id.get(request.task_id)
+            if task is None or task.kind != kind or task.topic_id not in state.scores:
+                raise ApiError(404, "task_not_found", "Задание не найдено")
+            cost = self._task_cost(state, task)
+            correct = request.answer.strip() == task.answer
+            details = {
+                "task_id": task.task_id, "topic_id": task.topic_id, "correct": correct,
+                "previous_score": state.scores[task.topic_id], "score": 100 if correct else 0,
+                "explanation": task.explanation, "minutes_charged": cost,
+            }
+            state.scores[task.topic_id] = details["score"]
+            state.spent_minutes += cost
+            event_type = "diagnostic_answered" if kind == "diagnostic" else "lesson_answered"
+            seq = self._save_change(connection, state, {"type": event_type, **details})
+            return 200, {
+                **details, "kind": kind, "event_seq": seq, "session": state.view(),
+            }
+
+        return self._write(sid, kind, request, apply_answer)
+
+    def history_page(self, sid: str, after_seq: int, limit: int):
+        with self.db.transaction() as connection:
+            state = self._state(connection, sid)
+            events = []
+            if after_seq < state.revision:
+                events = list(connection.scalars(select(history.c.event).where(
+                    history.c.session_id == sid, history.c.seq > after_seq
+                ).order_by(history.c.seq).limit(limit + 1)))
+        return {
+            "session_id": sid, "revision": state.revision, "events": events[:limit],
+            "next_after_seq": events[limit - 1]["seq"] if len(events) > limit else None,
+        }
