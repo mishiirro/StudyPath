@@ -32,7 +32,10 @@
 - `GET /experiments`: статус `ready`; фактические сводки A — 4/12, B — 10/12, C — 12/12. Для каждого режима отображено 12 строк; 15 контрольных сравнений прошли, расхождения показаны отдельно.
 - Узкий экран 390×844 проверялся в предыдущем UI smoke: ширина документа была 375 px, граф и навигация прокручивались внутри своих областей. В текущем прогоне responsive CSS не менялся, кроме адаптивной компоновки сообщения об ошибке.
 - `git diff --check` — завершился без ошибок whitespace; Git сообщил только о нормализации LF/CRLF.
+- Проверка ветки выявила, что три сохранённых frontend-коммита были в локальной `feature/frontend`, а локальная `my-feature` стояла на `c054aaf`. `git switch my-feature` и `git merge --ff-only feature/frontend` перевели `my-feature` на `6633ff9`, сохранив обе ветки и все коммиты. `git diff --name-only origin/develop...HEAD` содержит только `frontend/` и `docs/FRONTEND_PROGRESS.md`; Backend не затронут.
+- `npm run build` на `my-feature` — успешно: TypeScript и Vite 8.4.1, 19 модулей.
+- `git push -u origin my-feature` — не выполнен: GitHub HTTPS запросил username, credentials в среде не настроены; `gh` CLI не установлен. PR в `develop` пока не создан.
 
 ## Следующий шаг
 
-Изменения закоммичены в `feature/frontend` (`3e63fd2`). `git push origin feature/frontend` остановился на запросе GitHub username: credentials для HTTPS remote не настроены, поэтому ветка пока не опубликована и PR в `develop` не создан. Следующий шаг — настроить GitHub-аутентификацию, отправить ветку без force push и открыть PR в `develop`. Backend остаётся ответственностью второго участника.
+Локальная `my-feature` содержит коммиты `3ef347e`, `3e63fd2`, `6633ff9` и остаётся неопубликованной. Следующий шаг — настроить GitHub-аутентификацию, выполнить `git push -u origin my-feature` без force push и открыть PR в `develop`. Backend остаётся ответственностью второго участника.
