@@ -1,0 +1,989 @@
+{
+  "input_revision": "2c622d37a308e3b4510dc42e1a34a9c314eabed701f201f7f33e891ac7655113",
+  "snapshots": [
+    {
+      "budget_minutes": 60,
+      "topics": [
+        {
+          "id": "A",
+          "title": "Переменные",
+          "duration_minutes": 10,
+          "prerequisite_ids": []
+        },
+        {
+          "id": "B",
+          "title": "Условия",
+          "duration_minutes": 15,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "C",
+          "title": "Циклы",
+          "duration_minutes": 20,
+          "prerequisite_ids": [
+            "B"
+          ]
+        },
+        {
+          "id": "D",
+          "title": "Массивы",
+          "duration_minutes": 10,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "E",
+          "title": "Поиск",
+          "duration_minutes": 15,
+          "prerequisite_ids": [
+            "B",
+            "D"
+          ]
+        },
+        {
+          "id": "F",
+          "title": "Функции",
+          "duration_minutes": 5,
+          "prerequisite_ids": [
+            "A"
+          ]
+        }
+      ],
+      "scores": {
+        "A": 80,
+        "B": 40,
+        "C": 50,
+        "D": 60,
+        "E": 0,
+        "F": 65
+      },
+      "goals": [
+        {
+          "topic_id": "C",
+          "weight": 6
+        },
+        {
+          "topic_id": "E",
+          "weight": 9
+        }
+      ],
+      "profile_id": "shared-prerequisite",
+      "profile_title": "Общая предпосылка B",
+      "scenario": "original",
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0
+    },
+    {
+      "budget_minutes": 55,
+      "topics": [
+        {
+          "id": "A",
+          "title": "Переменные",
+          "duration_minutes": 10,
+          "prerequisite_ids": []
+        },
+        {
+          "id": "B",
+          "title": "Условия",
+          "duration_minutes": 15,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "C",
+          "title": "Циклы",
+          "duration_minutes": 20,
+          "prerequisite_ids": [
+            "B"
+          ]
+        },
+        {
+          "id": "D",
+          "title": "Массивы",
+          "duration_minutes": 10,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "E",
+          "title": "Поиск",
+          "duration_minutes": 15,
+          "prerequisite_ids": [
+            "B",
+            "D"
+          ]
+        },
+        {
+          "id": "F",
+          "title": "Функции",
+          "duration_minutes": 5,
+          "prerequisite_ids": [
+            "A"
+          ]
+        }
+      ],
+      "scores": {
+        "A": 80,
+        "B": 40,
+        "C": 50,
+        "D": 60,
+        "E": 0,
+        "F": 65
+      },
+      "goals": [
+        {
+          "topic_id": "C",
+          "weight": 6
+        },
+        {
+          "topic_id": "E",
+          "weight": 9
+        }
+      ],
+      "profile_id": "shared-prerequisite",
+      "profile_title": "Общая предпосылка B",
+      "scenario": "budget_minus_5",
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0
+    },
+    {
+      "budget_minutes": 45,
+      "topics": [
+        {
+          "id": "A",
+          "title": "Переменные",
+          "duration_minutes": 10,
+          "prerequisite_ids": []
+        },
+        {
+          "id": "B",
+          "title": "Условия",
+          "duration_minutes": 15,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "C",
+          "title": "Циклы",
+          "duration_minutes": 20,
+          "prerequisite_ids": [
+            "B"
+          ]
+        },
+        {
+          "id": "D",
+          "title": "Массивы",
+          "duration_minutes": 10,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "E",
+          "title": "Поиск",
+          "duration_minutes": 15,
+          "prerequisite_ids": [
+            "B",
+            "D"
+          ]
+        },
+        {
+          "id": "F",
+          "title": "Функции",
+          "duration_minutes": 5,
+          "prerequisite_ids": [
+            "A"
+          ]
+        }
+      ],
+      "scores": {
+        "A": 80,
+        "B": 0,
+        "C": 50,
+        "D": 60,
+        "E": 0,
+        "F": 65
+      },
+      "goals": [
+        {
+          "topic_id": "C",
+          "weight": 6
+        },
+        {
+          "topic_id": "E",
+          "weight": 9
+        }
+      ],
+      "profile_id": "shared-prerequisite",
+      "profile_title": "Общая предпосылка B",
+      "scenario": "first_c_lesson_failed",
+      "failed_topic_id": "B",
+      "failure_cost_minutes": 15
+    },
+    {
+      "budget_minutes": 30,
+      "topics": [
+        {
+          "id": "A",
+          "title": "Переменные",
+          "duration_minutes": 10,
+          "prerequisite_ids": []
+        },
+        {
+          "id": "B",
+          "title": "Условия",
+          "duration_minutes": 10,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "C",
+          "title": "Строки",
+          "duration_minutes": 10,
+          "prerequisite_ids": []
+        },
+        {
+          "id": "D",
+          "title": "Разбор строки",
+          "duration_minutes": 15,
+          "prerequisite_ids": [
+            "C"
+          ]
+        },
+        {
+          "id": "E",
+          "title": "Массивы",
+          "duration_minutes": 10,
+          "prerequisite_ids": []
+        },
+        {
+          "id": "F",
+          "title": "Поиск в массиве",
+          "duration_minutes": 15,
+          "prerequisite_ids": [
+            "E"
+          ]
+        }
+      ],
+      "scores": {
+        "A": 80,
+        "B": 45,
+        "C": 90,
+        "D": 40,
+        "E": 70,
+        "F": 35
+      },
+      "goals": [
+        {
+          "topic_id": "B",
+          "weight": 8
+        },
+        {
+          "topic_id": "D",
+          "weight": 10
+        },
+        {
+          "topic_id": "F",
+          "weight": 10
+        }
+      ],
+      "profile_id": "independent-goals",
+      "profile_title": "Независимые цели и жадный выбор",
+      "scenario": "original",
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0
+    },
+    {
+      "budget_minutes": 25,
+      "topics": [
+        {
+          "id": "A",
+          "title": "Переменные",
+          "duration_minutes": 10,
+          "prerequisite_ids": []
+        },
+        {
+          "id": "B",
+          "title": "Условия",
+          "duration_minutes": 10,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "C",
+          "title": "Строки",
+          "duration_minutes": 10,
+          "prerequisite_ids": []
+        },
+        {
+          "id": "D",
+          "title": "Разбор строки",
+          "duration_minutes": 15,
+          "prerequisite_ids": [
+            "C"
+          ]
+        },
+        {
+          "id": "E",
+          "title": "Массивы",
+          "duration_minutes": 10,
+          "prerequisite_ids": []
+        },
+        {
+          "id": "F",
+          "title": "Поиск в массиве",
+          "duration_minutes": 15,
+          "prerequisite_ids": [
+            "E"
+          ]
+        }
+      ],
+      "scores": {
+        "A": 80,
+        "B": 45,
+        "C": 90,
+        "D": 40,
+        "E": 70,
+        "F": 35
+      },
+      "goals": [
+        {
+          "topic_id": "B",
+          "weight": 8
+        },
+        {
+          "topic_id": "D",
+          "weight": 10
+        },
+        {
+          "topic_id": "F",
+          "weight": 10
+        }
+      ],
+      "profile_id": "independent-goals",
+      "profile_title": "Независимые цели и жадный выбор",
+      "scenario": "budget_minus_5",
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0
+    },
+    {
+      "budget_minutes": 15,
+      "topics": [
+        {
+          "id": "A",
+          "title": "Переменные",
+          "duration_minutes": 10,
+          "prerequisite_ids": []
+        },
+        {
+          "id": "B",
+          "title": "Условия",
+          "duration_minutes": 10,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "C",
+          "title": "Строки",
+          "duration_minutes": 10,
+          "prerequisite_ids": []
+        },
+        {
+          "id": "D",
+          "title": "Разбор строки",
+          "duration_minutes": 15,
+          "prerequisite_ids": [
+            "C"
+          ]
+        },
+        {
+          "id": "E",
+          "title": "Массивы",
+          "duration_minutes": 10,
+          "prerequisite_ids": []
+        },
+        {
+          "id": "F",
+          "title": "Поиск в массиве",
+          "duration_minutes": 15,
+          "prerequisite_ids": [
+            "E"
+          ]
+        }
+      ],
+      "scores": {
+        "A": 80,
+        "B": 45,
+        "C": 90,
+        "D": 0,
+        "E": 70,
+        "F": 35
+      },
+      "goals": [
+        {
+          "topic_id": "B",
+          "weight": 8
+        },
+        {
+          "topic_id": "D",
+          "weight": 10
+        },
+        {
+          "topic_id": "F",
+          "weight": 10
+        }
+      ],
+      "profile_id": "independent-goals",
+      "profile_title": "Независимые цели и жадный выбор",
+      "scenario": "first_c_lesson_failed",
+      "failed_topic_id": "D",
+      "failure_cost_minutes": 15
+    },
+    {
+      "budget_minutes": 25,
+      "topics": [
+        {
+          "id": "A",
+          "title": "Переменные",
+          "duration_minutes": 10,
+          "prerequisite_ids": []
+        },
+        {
+          "id": "B",
+          "title": "Условия",
+          "duration_minutes": 10,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "C",
+          "title": "Циклы",
+          "duration_minutes": 15,
+          "prerequisite_ids": [
+            "B"
+          ]
+        },
+        {
+          "id": "D",
+          "title": "Массивы",
+          "duration_minutes": 12,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "E",
+          "title": "Поиск",
+          "duration_minutes": 15,
+          "prerequisite_ids": [
+            "D"
+          ]
+        },
+        {
+          "id": "F",
+          "title": "Функции",
+          "duration_minutes": 8,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "G",
+          "title": "Параметры функций",
+          "duration_minutes": 5,
+          "prerequisite_ids": [
+            "F"
+          ]
+        }
+      ],
+      "scores": {
+        "A": 80,
+        "B": 30,
+        "C": 50,
+        "D": 55,
+        "E": 45,
+        "F": 60,
+        "G": 55
+      },
+      "goals": [
+        {
+          "topic_id": "C",
+          "weight": 8
+        },
+        {
+          "topic_id": "E",
+          "weight": 8
+        },
+        {
+          "topic_id": "G",
+          "weight": 3
+        }
+      ],
+      "profile_id": "exact-budget",
+      "profile_title": "Цель ровно в лимит",
+      "scenario": "original",
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0
+    },
+    {
+      "budget_minutes": 20,
+      "topics": [
+        {
+          "id": "A",
+          "title": "Переменные",
+          "duration_minutes": 10,
+          "prerequisite_ids": []
+        },
+        {
+          "id": "B",
+          "title": "Условия",
+          "duration_minutes": 10,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "C",
+          "title": "Циклы",
+          "duration_minutes": 15,
+          "prerequisite_ids": [
+            "B"
+          ]
+        },
+        {
+          "id": "D",
+          "title": "Массивы",
+          "duration_minutes": 12,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "E",
+          "title": "Поиск",
+          "duration_minutes": 15,
+          "prerequisite_ids": [
+            "D"
+          ]
+        },
+        {
+          "id": "F",
+          "title": "Функции",
+          "duration_minutes": 8,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "G",
+          "title": "Параметры функций",
+          "duration_minutes": 5,
+          "prerequisite_ids": [
+            "F"
+          ]
+        }
+      ],
+      "scores": {
+        "A": 80,
+        "B": 30,
+        "C": 50,
+        "D": 55,
+        "E": 45,
+        "F": 60,
+        "G": 55
+      },
+      "goals": [
+        {
+          "topic_id": "C",
+          "weight": 8
+        },
+        {
+          "topic_id": "E",
+          "weight": 8
+        },
+        {
+          "topic_id": "G",
+          "weight": 3
+        }
+      ],
+      "profile_id": "exact-budget",
+      "profile_title": "Цель ровно в лимит",
+      "scenario": "budget_minus_5",
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0
+    },
+    {
+      "budget_minutes": 15,
+      "topics": [
+        {
+          "id": "A",
+          "title": "Переменные",
+          "duration_minutes": 10,
+          "prerequisite_ids": []
+        },
+        {
+          "id": "B",
+          "title": "Условия",
+          "duration_minutes": 10,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "C",
+          "title": "Циклы",
+          "duration_minutes": 15,
+          "prerequisite_ids": [
+            "B"
+          ]
+        },
+        {
+          "id": "D",
+          "title": "Массивы",
+          "duration_minutes": 12,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "E",
+          "title": "Поиск",
+          "duration_minutes": 15,
+          "prerequisite_ids": [
+            "D"
+          ]
+        },
+        {
+          "id": "F",
+          "title": "Функции",
+          "duration_minutes": 8,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "G",
+          "title": "Параметры функций",
+          "duration_minutes": 5,
+          "prerequisite_ids": [
+            "F"
+          ]
+        }
+      ],
+      "scores": {
+        "A": 80,
+        "B": 0,
+        "C": 50,
+        "D": 55,
+        "E": 45,
+        "F": 60,
+        "G": 55
+      },
+      "goals": [
+        {
+          "topic_id": "C",
+          "weight": 8
+        },
+        {
+          "topic_id": "E",
+          "weight": 8
+        },
+        {
+          "topic_id": "G",
+          "weight": 3
+        }
+      ],
+      "profile_id": "exact-budget",
+      "profile_title": "Цель ровно в лимит",
+      "scenario": "first_c_lesson_failed",
+      "failed_topic_id": "B",
+      "failure_cost_minutes": 10
+    },
+    {
+      "budget_minutes": 20,
+      "topics": [
+        {
+          "id": "A",
+          "title": "Переменные",
+          "duration_minutes": 10,
+          "prerequisite_ids": []
+        },
+        {
+          "id": "B",
+          "title": "Условия",
+          "duration_minutes": 8,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "C",
+          "title": "Циклы",
+          "duration_minutes": 12,
+          "prerequisite_ids": [
+            "B"
+          ]
+        },
+        {
+          "id": "D",
+          "title": "Массивы",
+          "duration_minutes": 10,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "E",
+          "title": "Строки",
+          "duration_minutes": 8,
+          "prerequisite_ids": [
+            "D"
+          ]
+        },
+        {
+          "id": "F",
+          "title": "Разбор строки",
+          "duration_minutes": 7,
+          "prerequisite_ids": [
+            "E"
+          ]
+        },
+        {
+          "id": "G",
+          "title": "Поиск по шаблону",
+          "duration_minutes": 9,
+          "prerequisite_ids": [
+            "F"
+          ]
+        },
+        {
+          "id": "H",
+          "title": "Операторы сравнения",
+          "duration_minutes": 5,
+          "prerequisite_ids": [
+            "A"
+          ]
+        }
+      ],
+      "scores": {
+        "A": 80,
+        "B": 40,
+        "C": 30,
+        "D": 45,
+        "E": 40,
+        "F": 35,
+        "G": 20,
+        "H": 55
+      },
+      "goals": [
+        {
+          "topic_id": "C",
+          "weight": 7
+        },
+        {
+          "topic_id": "G",
+          "weight": 12
+        }
+      ],
+      "profile_id": "unreachable-after-change",
+      "profile_title": "Ни одна цель не помещается после изменения",
+      "scenario": "original",
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0
+    },
+    {
+      "budget_minutes": 15,
+      "topics": [
+        {
+          "id": "A",
+          "title": "Переменные",
+          "duration_minutes": 10,
+          "prerequisite_ids": []
+        },
+        {
+          "id": "B",
+          "title": "Условия",
+          "duration_minutes": 8,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "C",
+          "title": "Циклы",
+          "duration_minutes": 12,
+          "prerequisite_ids": [
+            "B"
+          ]
+        },
+        {
+          "id": "D",
+          "title": "Массивы",
+          "duration_minutes": 10,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "E",
+          "title": "Строки",
+          "duration_minutes": 8,
+          "prerequisite_ids": [
+            "D"
+          ]
+        },
+        {
+          "id": "F",
+          "title": "Разбор строки",
+          "duration_minutes": 7,
+          "prerequisite_ids": [
+            "E"
+          ]
+        },
+        {
+          "id": "G",
+          "title": "Поиск по шаблону",
+          "duration_minutes": 9,
+          "prerequisite_ids": [
+            "F"
+          ]
+        },
+        {
+          "id": "H",
+          "title": "Операторы сравнения",
+          "duration_minutes": 5,
+          "prerequisite_ids": [
+            "A"
+          ]
+        }
+      ],
+      "scores": {
+        "A": 80,
+        "B": 40,
+        "C": 30,
+        "D": 45,
+        "E": 40,
+        "F": 35,
+        "G": 20,
+        "H": 55
+      },
+      "goals": [
+        {
+          "topic_id": "C",
+          "weight": 7
+        },
+        {
+          "topic_id": "G",
+          "weight": 12
+        }
+      ],
+      "profile_id": "unreachable-after-change",
+      "profile_title": "Ни одна цель не помещается после изменения",
+      "scenario": "budget_minus_5",
+      "failed_topic_id": null,
+      "failure_cost_minutes": 0
+    },
+    {
+      "budget_minutes": 12,
+      "topics": [
+        {
+          "id": "A",
+          "title": "Переменные",
+          "duration_minutes": 10,
+          "prerequisite_ids": []
+        },
+        {
+          "id": "B",
+          "title": "Условия",
+          "duration_minutes": 8,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "C",
+          "title": "Циклы",
+          "duration_minutes": 12,
+          "prerequisite_ids": [
+            "B"
+          ]
+        },
+        {
+          "id": "D",
+          "title": "Массивы",
+          "duration_minutes": 10,
+          "prerequisite_ids": [
+            "A"
+          ]
+        },
+        {
+          "id": "E",
+          "title": "Строки",
+          "duration_minutes": 8,
+          "prerequisite_ids": [
+            "D"
+          ]
+        },
+        {
+          "id": "F",
+          "title": "Разбор строки",
+          "duration_minutes": 7,
+          "prerequisite_ids": [
+            "E"
+          ]
+        },
+        {
+          "id": "G",
+          "title": "Поиск по шаблону",
+          "duration_minutes": 9,
+          "prerequisite_ids": [
+            "F"
+          ]
+        },
+        {
+          "id": "H",
+          "title": "Операторы сравнения",
+          "duration_minutes": 5,
+          "prerequisite_ids": [
+            "A"
+          ]
+        }
+      ],
+      "scores": {
+        "A": 80,
+        "B": 0,
+        "C": 30,
+        "D": 45,
+        "E": 40,
+        "F": 35,
+        "G": 20,
+        "H": 55
+      },
+      "goals": [
+        {
+          "topic_id": "C",
+          "weight": 7
+        },
+        {
+          "topic_id": "G",
+          "weight": 12
+        }
+      ],
+      "profile_id": "unreachable-after-change",
+      "profile_title": "Ни одна цель не помещается после изменения",
+      "scenario": "first_c_lesson_failed",
+      "failed_topic_id": "B",
+      "failure_cost_minutes": 8
+    }
+  ]
+}
