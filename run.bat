@@ -7,14 +7,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-if not exist "frontend\offline\index.html" (
-    echo Offline demo files are missing. Download the complete repository archive from GitHub.
-    popd
-    pause
-    exit /b 1
-)
-
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0run-offline.ps1"
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%CD%\backend\bootstrap_node.ps1" %*
 set "STUDYPATH_EXIT=%ERRORLEVEL%"
 popd
 if not "%STUDYPATH_EXIT%"=="0" pause

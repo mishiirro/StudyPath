@@ -104,6 +104,7 @@ def test_openapi_documents_the_contract(client):
     schemas = schema["components"]["schemas"]
     expected = {
         "/datasets": {"get": (200, "DatasetList")},
+        "/placement/{dataset_id}": {"get": (200, "PlacementTest"), "post": (201, "SessionView")},
         "/sessions": {"post": (201, "SessionView")},
         "/sessions/{sid}": {"get": (200, "SessionView")},
         "/sessions/{sid}/reset": {"post": (201, "SessionView")},

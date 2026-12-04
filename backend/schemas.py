@@ -69,6 +69,12 @@ class CreateSession(StrictModel):
     budget_minutes: BudgetMinutes
 
 
+class SubmitPlacement(StrictModel):
+    request_id: CanonicalUUID
+    budget_minutes: BudgetMinutes
+    answers: Annotated[dict[str, Annotated[int, Field(ge=0)]], Field(max_length=100)]
+
+
 class Mutation(StrictModel):
     request_id: CanonicalUUID
     expected_revision: Annotated[int, Field(ge=1)]

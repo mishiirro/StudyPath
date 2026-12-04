@@ -12,7 +12,21 @@ export type Step={topic_id:TopicId;duration_minutes:number;diagnostic_required:b
 export type GoalPlan={goal_topic_id:TopicId;status:"already_mastered"|"feasible"|"insufficient_budget";steps:Step[];total_minutes:number;shortfall_minutes:number};
 export type ExcludedGoal={topic_id:TopicId;reason:"over_budget"|"not_in_optimal_set";required_minutes:number;shortfall_minutes:number};
 export type OptimizePlan={status:"all_goals_reached"|"partial"|"none_achievable";selected_goals:TopicId[];excluded_goals:ExcludedGoal[];steps:Step[];total_minutes:number;total_weight:number;remaining_minutes:number;shared_prerequisites:{topic_id:TopicId;goal_ids:TopicId[];duration_minutes:number}[];next_reachable_goal:{topic_id:TopicId;additional_minutes:number;total_minutes:number;steps:Step[]}|null};
-export type SessionView={session_id:Id;dataset_id:DatasetId;revision:number;mastery_threshold:number;created_at:Timestamp;updated_at:Timestamp;topics:Topic[];scores:ScoreMap;inputs:Inputs;budget:Budget;recommendation:Recommendation;goal_plan:GoalPlan|null;optimize_plan:OptimizePlan|null};
+export type PlacementQuestion = {question_id: string; topic_id: TopicId; prompt: string; options: string[]};
+export type PlacementAnswers = Record<string, number>;
+export type SubmitPlacement = {request_id: Id; budget_minutes: number; answers: PlacementAnswers};
+export type PlacementReport = {
+  correct: number;
+  total: number;
+  score: number;
+  topics: {topic_id: TopicId; title: string; correct: number; total: number; score: number}[];
+  mistakes: (PlacementQuestion & {selected_option: number; correct_option: number; explanation: string})[];
+  steps: (Step & {instructions: string})[];
+  total_minutes: number;
+  shortfall_minutes: number;
+};
+export type StartMode = Profile | "placement";
+export type SessionView={session_id:Id;dataset_id:DatasetId;revision:number;mastery_threshold:number;created_at:Timestamp;updated_at:Timestamp;topics:Topic[];scores:ScoreMap;inputs:Inputs;budget:Budget;recommendation:Recommendation;goal_plan:GoalPlan|null;optimize_plan:OptimizePlan|null;placement?:PlacementReport};
 export type Mutation={request_id:Id;expected_revision:number};
 export type CreateSession={request_id:Id;dataset_id:DatasetId;profile:Profile;budget_minutes:number};
 export type TopicEdit={topic_id:TopicId;title?:string;duration_minutes?:number;prerequisite_ids?:TopicId[]};
@@ -22,7 +36,7 @@ export type TaskView={session_id:Id;revision:number;task_id:string;topic_id:Topi
 export type SubmitAnswer=Mutation&{task_id:string;answer:string};
 export type AnswerResult={task_id:string;topic_id:TopicId;kind:TaskKind;correct:boolean;explanation:string;previous_score:Score;score:0|100;minutes_charged:number;event_seq:number;session:SessionView};
 export type InputChange={field:"budget_minutes";before:number;after:number}|{field:"goal_topic_id";before:TopicId|null;after:TopicId|null}|{field:"weighted_goals";before:Goal[];after:Goal[]}|{field:"score";topic_id:TopicId;before:Score;after:Score}|{field:"topic";topic_id:TopicId;before:Topic;after:Topic};
-export type HistoryEvent={seq:number;revision:number;occurred_at:Timestamp;type:"session_started";dataset_id:DatasetId;profile:Profile;reset_from_session_id:Id|null;budget:Budget}|{seq:number;revision:number;occurred_at:Timestamp;type:"inputs_updated";changes:InputChange[];budget:Budget}|{seq:number;revision:number;occurred_at:Timestamp;type:"diagnostic_answered"|"lesson_answered";task_id:string;topic_id:TopicId;correct:boolean;previous_score:Score;score:0|100;explanation:string;minutes_charged:number;budget:Budget};
+export type HistoryEvent={seq:number;revision:number;occurred_at:Timestamp;type:"session_started";dataset_id:DatasetId;profile:StartMode;reset_from_session_id:Id|null;budget:Budget}|{seq:number;revision:number;occurred_at:Timestamp;type:"inputs_updated";changes:InputChange[];budget:Budget}|{seq:number;revision:number;occurred_at:Timestamp;type:"diagnostic_answered"|"lesson_answered";task_id:string;topic_id:TopicId;correct:boolean;previous_score:Score;score:0|100;explanation:string;minutes_charged:number;budget:Budget};
 export type HistoryPage={session_id:Id;revision:number;events:HistoryEvent[];next_after_seq:number|null};
 export type ExperimentMode="A"|"B"|"C"; export type ExperimentScenario="original"|"budget_minus_5"|"first_c_lesson_failed";
 export type ExperimentPlan={step_topic_ids:TopicId[];achieved_goal_ids:TopicId[];total_weight:number;total_minutes:number};

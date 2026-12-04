@@ -5,18 +5,23 @@ from sqlalchemy.engine import Connection
 
 from .db import Database, history, receipts, sessions
 from .errors import ApiError
-from .schemas import CreateSession, Dataset, EditInputs, Mutation, Profile, ResetSession, SubmitAnswer, Task, TaskKind
+from .placement import assess_placement
+from .schemas import (
+    CreateSession, Dataset, DatasetId, EditInputs, Mutation, Profile, ResetSession,
+    SubmitAnswer, SubmitPlacement, Task, TaskKind,
+)
 from .state import SessionState, edit_inputs, utc_now
-from .views import AnswerResult, SessionView
+from .views import AnswerResult, PlacementReport, SessionView
 
 WriteResult = tuple[int, SessionView | AnswerResult]
 
 
 class StudyService:
-    def __init__(self, db: Database, datasets, tasks):
+    def __init__(self, db: Database, datasets, tasks, placement_bank):
         self.db = db
         self.datasets = datasets
         self.tasks = tasks
+        self.placement_bank = placement_bank
         self.tasks_by_id = {task.task_id: task for task in tasks.values()}
 
     def dataset_views(self):
@@ -60,7 +65,7 @@ class StudyService:
             return self._request_conflict(state)
 
     def _write(
-        self, sid: str | None, operation: str, request: CreateSession | Mutation,
+        self, sid: str | None, operation: str, request: CreateSession | SubmitPlacement | Mutation,
         view_type: type[SessionView] | type[AnswerResult],
         action: Callable[[Connection, SessionState | None], tuple[int, dict]],
     ) -> WriteResult:
@@ -94,15 +99,19 @@ class StudyService:
 
     def _start(
         self, connection: Connection, dataset: Dataset, profile: Profile, budget: int,
-        reset_from: str | None = None,
+        reset_from: str | None = None, placement: PlacementReport | None = None,
     ) -> tuple[int, dict]:
         state = SessionState.start(dataset, profile, budget)
+        if placement is not None:
+            state.placement = placement
+            state.scores = {topic.topic_id: topic.score for topic in placement.topics}
         connection.execute(insert(sessions).values(
             session_id=state.session_id, snapshot=state.model_dump()
         ))
         self._record(connection, state, {
             "type": "session_started", "dataset_id": dataset.id,
-            "profile": profile, "reset_from_session_id": reset_from,
+            "profile": "placement" if placement is not None else profile,
+            "reset_from_session_id": reset_from,
         })
         return 201, state.view()
 
@@ -110,6 +119,19 @@ class StudyService:
         return self._write(None, "create", request, SessionView, lambda connection, _state: self._start(
             connection, self.datasets[request.dataset_id], request.profile, request.budget_minutes
         ))
+
+    def placement_test(self, dataset_id: DatasetId):
+        return {"questions": [question.public_fields() for question in self.placement_bank[dataset_id]]}
+
+    def submit_placement(self, dataset_id: DatasetId, request: SubmitPlacement) -> WriteResult:
+        def start_assessed_attempt(connection, _state):
+            dataset = self.datasets[dataset_id]
+            report = assess_placement(
+                dataset, self.placement_bank[dataset_id], request.answers, request.budget_minutes, self.tasks
+            )
+            return self._start(connection, dataset, "blank", request.budget_minutes, placement=report)
+
+        return self._write(None, f"placement:{dataset_id}", request, SessionView, start_assessed_attempt)
 
     def reset(self, sid: str, request: ResetSession) -> WriteResult:
         def reset_attempt(connection, state):
