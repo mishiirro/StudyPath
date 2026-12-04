@@ -35,4 +35,4 @@
 
 ## Следующий шаг
 
-Зафиксировать изменения в `feature/frontend`, отправить ветку в `origin` и открыть PR в `develop`. Backend остаётся ответственностью второго участника.
+Изменения закоммичены в `feature/frontend` (`3e63fd2`). `git push origin feature/frontend` остановился на запросе GitHub username: credentials для HTTPS remote не настроены, поэтому ветка пока не опубликована и PR в `develop` не создан. Следующий шаг — настроить GitHub-аутентификацию, отправить ветку без force push и открыть PR в `develop`. Backend остаётся ответственностью второго участника.
