@@ -10,6 +10,7 @@ import {PlacementResult, PlacementTest} from "./Placement";
 import {Start} from "./Start";
 import {draftFromPreset, draftFromView, inputIssuePaths, prepareInputEdit, readInteger, rebaseDraft, type InputDraft} from "./inputDraft";
 import {Alert, Field, Icon} from "./ui";
+import headerIllustration from "./assets/study-header.svg";
 import type {
   CreateSession, Dataset, DatasetId, EditInputs, FieldIssue, HistoryEvent, PlacementAnswers, PlacementQuestion,
   SessionView, StartMode, SubmitAnswer, SubmitPlacement, TaskKind, TaskView, TopicId,
@@ -70,11 +71,15 @@ function errorMessage(error: unknown) {
 function Header({openGuide, disabled}: {openGuide?: () => void; disabled?: boolean} = {}) {
   return <header className="topbar">
     <div className="topbar-inner">
-      <div className="brand"><span className="brand-mark"><Icon name="book"/></span> Study PATH</div>
+      <div className="brand">
+        <span className="brand-mark"><Icon name="book"/></span>
+        <span className="brand-name">StudyPath<small>ПЛАН ПОДГОТОВКИ</small></span>
+      </div>
       <div className="team-credit">
         <p>Команда <strong>Wellest Team</strong></p>
         <p>Разработчики <strong>Шамиль Мирас и Ихсанов Нурсултан</strong></p>
       </div>
+      <img className="header-visual" src={headerIllustration} alt="" aria-hidden="true"/>
       <div className="topbar-actions">
         {openGuide && <button type="button" className="button text-button" disabled={disabled} onClick={openGuide}>
           <Icon name="guide"/> Инструкция
@@ -408,7 +413,7 @@ export default function App() {
     setStandaloneGuide(true);
     window.scrollTo(0, 0);
   };
-  if (loading) return <><Header/><main className="loading-page"><p role="status">Открываем Study PATH…</p></main></>;
+  if (loading) return <><Header/><main className="loading-page"><p role="status">Открываем StudyPath…</p></main></>;
   if (standaloneGuide) return <><Header/><main className="main standalone-guide">
     <header className="page-heading standalone-guide-heading">
       <h1 ref={pageHeading} tabIndex={-1}>Инструкция</h1>
@@ -457,7 +462,7 @@ export default function App() {
             window.scrollTo(0, 0);
           }}><Icon name="plus"/> Новая попытка</button>
         </div>
-        <nav aria-label="Разделы Study PATH">
+        <nav aria-label="Разделы StudyPath">
           {(Object.keys(pages) as Page[]).filter((key) => key !== "placement" || view.placement).map((key) => <button type="button" key={key} className="nav-link"
             aria-current={page === key ? "page" : undefined} disabled={busy} onClick={() => navigate(key)}>
             <Icon name={pages[key].icon}/>{pages[key].label}

@@ -1,6 +1,7 @@
 import {useRef, type Ref} from "react";
 import type {Dataset, DatasetId, StartMode} from "./types";
 import {Alert, Field, Icon, useInvalidFocus} from "./ui";
+import studyJourney from "./assets/study-journey.svg";
 
 type Props = {
   headingRef: Ref<HTMLHeadingElement>;
@@ -35,8 +36,18 @@ export function Start({headingRef, resumePlacement, datasets, datasetId, setData
   const testAction = resumePlacement ? "Продолжить входной тест" : "Начать входной тест";
   return <main className="start-page">
     <header className="page-heading start-heading">
-      <h1 ref={headingRef} tabIndex={-1}>Начните подготовку</h1>
-      <p>Проверьте знания и узнайте, какие темы можно освоить за отведённое время.</p>
+      <div className="start-intro">
+        <div className="start-intro-copy">
+          <span className="start-kicker">ПЕРСОНАЛЬНЫЙ МАРШРУТ ОБУЧЕНИЯ</span>
+          <h1 ref={headingRef} tabIndex={-1}>Начните подготовку</h1>
+          <p>Проверьте знания и узнайте, какие темы можно освоить за отведённое время.</p>
+          <div className="start-highlights" aria-label="Как работает StudyPath">
+            <span><Icon name="check"/> По вашим знаниям</span>
+            <span><Icon name="clock"/> В рамках вашего времени</span>
+          </div>
+        </div>
+        <img className="start-illustration" src={studyJourney} alt="" aria-hidden="true"/>
+      </div>
     </header>
     {error && <Alert message={error} retry={retry} busy={busy}/>}
     <div className="start-layout">
@@ -74,7 +85,15 @@ export function Start({headingRef, resumePlacement, datasets, datasetId, setData
         </div>
       </form>
       {dataset && <aside className="start-outline">
-        <h2>Темы набора</h2>
+        <div className="start-outline-heading">
+          <div>
+            <span className="start-kicker">ВАШИ ШАГИ</span>
+            <h2>Темы набора</h2>
+          </div>
+          <span className="start-topic-count">
+            {dataset.topics.length} {dataset.topics.length === 4 ? "темы" : "тем"}
+          </span>
+        </div>
         <ul>
           {dataset.topics.map((topic) => <li key={topic.id}>
             <span className="topic-letter" aria-hidden="true">{topic.id}</span>
