@@ -6,6 +6,7 @@ on:
       - develop
     paths:
       - "frontend/**"
+      - "experiments/results/report.json"
       - ".github/workflows/deploy-demo.yml"
   workflow_dispatch:
 
