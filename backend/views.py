@@ -116,6 +116,46 @@ class OptimizeView(SessionRevision):
     plan: OptimizePlan | None
 
 
+class PlacementQuestion(StrictModel):
+    question_id: str
+    topic_id: TopicId
+    prompt: str
+    options: Annotated[list[str], Field(min_length=2)]
+
+
+class PlacementTest(StrictModel):
+    questions: list[PlacementQuestion]
+
+
+class PlacementTopic(StrictModel):
+    topic_id: TopicId
+    title: str
+    correct: int
+    total: int
+    score: int
+
+
+class PlacementMistake(PlacementQuestion):
+    selected_option: int
+    correct_option: int
+    explanation: str
+
+
+class PlacementStep(Step):
+    instructions: str
+
+
+class PlacementReport(StrictModel):
+    correct: int
+    total: int
+    score: int
+    topics: list[PlacementTopic]
+    mistakes: list[PlacementMistake]
+    steps: list[PlacementStep]
+    total_minutes: int
+    shortfall_minutes: int
+
+
 class SessionView(SessionRevision):
     dataset_id: DatasetId
     mastery_threshold: Literal[70]
@@ -128,6 +168,7 @@ class SessionView(SessionRevision):
     recommendation: Recommendation
     goal_plan: GoalPlan | None
     optimize_plan: OptimizePlan | None
+    placement: PlacementReport | None = Field(default=None, exclude_if=lambda report: report is None)
 
 
 class TaskView(SessionRevision):
@@ -166,7 +207,7 @@ class EventMeta(StrictModel):
 class SessionStarted(EventMeta):
     type: Literal["session_started"]
     dataset_id: DatasetId
-    profile: Profile
+    profile: Profile | Literal["placement"]
     reset_from_session_id: CanonicalUUID | None
 
 

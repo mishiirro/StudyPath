@@ -1,7 +1,9 @@
 import {MockApi} from "./mockApi";
 import {ApiError} from "./errors";
-import type {AnswerResult,CreateSession,Dataset,EditInputs,ExperimentView,HistoryEvent,HistoryPage,Id,SessionView,SubmitAnswer,TaskKind,TaskView} from "./types";
+import type {AnswerResult,CreateSession,Dataset,DatasetId,EditInputs,ExperimentView,HistoryEvent,HistoryPage,Id,PlacementQuestion,SessionView,SubmitAnswer,SubmitPlacement,TaskKind,TaskView} from "./types";
 export interface StudyApi {
+ getPlacementTest(id: DatasetId): Promise<PlacementQuestion[]>;
+ submitPlacement(id: DatasetId, body: SubmitPlacement): Promise<SessionView>;
  getDatasets():Promise<Dataset[]>;createSession(body:CreateSession):Promise<SessionView>;getSession(id:Id):Promise<SessionView>;
  getTask(id:Id,kind:TaskKind,topic:string):Promise<TaskView>;submitAnswer(id:Id,kind:TaskKind,body:SubmitAnswer):Promise<AnswerResult>;
  patchInputs(id:Id,body:EditInputs):Promise<SessionView>;getHistory(id:Id,after?:number,limit?:number):Promise<HistoryPage>;getExperiments():Promise<ExperimentView>;
@@ -11,6 +13,12 @@ class HttpApi implements StudyApi{
  private async req<T>(path:string,init?:RequestInit):Promise<T>{
   let response:Response;try{response=await fetch(this.base+path,{...init,headers:{"Content-Type":"application/json",...init?.headers}})}catch{throw new ApiError(0,"network_error","Нет связи с API. Проверьте backend и адрес.")}
   const data=await response.json().catch(()=>null);if(!response.ok){const e=data?.error;throw new ApiError(response.status,e?.code??"http_error",e?.message??"Ошибка API",e?.fields??[],e?.current_revision??null)}return data as T;
+ }
+ getPlacementTest(id: DatasetId) {
+  return this.req<{questions: PlacementQuestion[]}>("/placement/" + encodeURIComponent(id)).then(({questions}) => questions);
+ }
+ submitPlacement(id: DatasetId, body: SubmitPlacement) {
+  return this.req<SessionView>("/placement/" + encodeURIComponent(id), {method: "POST", body: JSON.stringify(body)});
  }
  getDatasets(){return this.req<{datasets:Dataset[]}>("/datasets").then((x)=>x.datasets)}
  createSession(body:CreateSession){return this.req<SessionView>("/sessions",{method:"POST",body:JSON.stringify(body)})}

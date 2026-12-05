@@ -15,6 +15,7 @@ function pythonIsReady(executable, args = []) {
   const versionProbe = 'import sys, ensurepip, venv; print("StudyPath-Python-3.12" if sys.version_info[:2] == (3, 12) else "")';
   const result = spawnSync(executable, [...args, '-I', '-c', versionProbe], {
     encoding: 'utf8', windowsHide: true, timeout: 10_000,
+    env: { ...process.env, PYTHON_MANAGER_AUTOMATIC_INSTALL: 'false' },
   });
   return result.status === 0 && result.stdout.trim() === 'StudyPath-Python-3.12';
 }
@@ -37,7 +38,9 @@ async function preparePortablePython() {
   const python = join(destination, 'python.exe');
   if (lstatSync(destination, { throwIfNoEntry: false })) {
     if (pythonIsReady(python)) return python;
-    throw new Error('The local Python is unusable. Rename .runtime\\python-3.12 and run StudyPath again.');
+    const backup = join(root, `python-incomplete-${process.pid}-${Date.now()}`);
+    await rename(destination, backup);
+    console.warn(`Preserving unusable local Python as ${backup}; downloading a replacement.`);
   }
 
   const staging = await mkdtemp(join(root, 'python-download-'));
@@ -77,16 +80,22 @@ async function preparePortablePython() {
 }
 
 async function pythonCommand() {
-  for (const [executable, ...args] of [['py.exe', '-3.12'], ['python.exe']]) {
-    if (pythonIsReady(executable, args)) return [executable, ...args];
-  }
+  const localPython = join(runtimeDirectory, 'python-3.12', 'python.exe');
+  if (pythonIsReady(localPython)) return [localPython];
+
+  // Query the Windows launcher before trying to run 3.12. Some py.exe versions
+  // can download a runtime automatically when no Python is installed.
+  const registered = spawnSync('py.exe', ['-0p'], { encoding: 'utf8', windowsHide: true, timeout: 10_000 });
+  if (registered.status === 0 && /^\s*-(?:V:)?3\.12(?=[\s.-])/m.test(registered.stdout)
+      && pythonIsReady('py.exe', ['-3.12'])) return ['py.exe', '-3.12'];
+  if (pythonIsReady('python.exe')) return ['python.exe'];
   return [await preparePortablePython()];
 }
 
 try {
   const [nodeMajor, nodeMinor] = process.versions.node.split('.').map(Number);
   if (nodeMajor < 22 || (nodeMajor === 22 && nodeMinor < 12)) {
-    throw new Error('Install Node.js 22.12 or newer from https://nodejs.org/en/download.');
+    throw new Error('Run StudyPath using run.bat to prepare a compatible Node.js runtime.');
   }
 
   const [python, ...args] = await pythonCommand();

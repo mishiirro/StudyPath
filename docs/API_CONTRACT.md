@@ -1,6 +1,6 @@
 # API-контракт v1
 
-Базовый путь `/api/v1`. Запросы и ответы используют JSON UTF-8. Успешные ответы ниже содержат указанный объект. Ошибки используют общий конверт. Названия полей приведены в `snake_case`.
+Финальная версия Study Path использует базовый путь `/api/v1`. Запросы и ответы используют JSON UTF-8. Успешные ответы ниже содержат указанный объект. Ошибки используют общий конверт. Названия полей приведены в `snake_case`.
 
 ## Общие типы
 
@@ -70,6 +70,7 @@ type SessionView = {
   created_at: Timestamp; updated_at: Timestamp; topics: Topic[]; scores: ScoreMap
   inputs: Inputs; budget: Budget; recommendation: Recommendation
   goal_plan: GoalPlan | null; optimize_plan: OptimizePlan | null
+  placement?: PlacementReport
 }
 type Mutation = { request_id: Id; expected_revision: number }
 ```
@@ -87,6 +88,8 @@ type Mutation = { request_id: Id; expected_revision: number }
 | Метод и путь | Запрос | Успех |
 | --- | --- | --- |
 | GET `/datasets` | — | 200 `{ datasets: Dataset[] }` |
+| GET `/placement/{dataset_id}` | — | 200 `{ questions: PlacementQuestion[] }` |
+| POST `/placement/{dataset_id}` | `SubmitPlacement` | 201 `SessionView` |
 | POST `/sessions` | `CreateSession` | 201 `SessionView` |
 | GET `/sessions/{sid}` | — | 200 `SessionView` |
 | POST `/sessions/{sid}/reset` | `ResetSession` | 201 `SessionView` новой попытки |
@@ -139,6 +142,31 @@ type EditInputs = Mutation & {
   ]
 }
 ```
+
+## Входной тест
+
+`GET /placement/{dataset_id}` возвращает `{ questions: PlacementQuestion[] }`. Базовый набор содержит 20 вопросов, расширенный — 25. Порядок задаётся банком в `data/placement-questions.json`. У вопроса есть `question_id`, `topic_id`, `prompt` и массив `options`. Ключ и пояснение выдаются после проверки только для ошибок.
+
+`POST /placement/{dataset_id}` принимает `request_id`, `budget_minutes` и `answers` — объект, где ключом является `question_id`, а значением индекс выбранного варианта от нуля. Требуется полный набор вопросов. Пропущенные и лишние вопросы и индексы вне диапазона дают 422 с полями в `/answers/{question_id}`. Новая попытка, событие истории и квитанция повтора сохраняются одной транзакцией. Незавершённый тест не создаёт сессию. Повтор с тем же `request_id`, набором и телом возвращает исходный результат со статусом 201. Другая операция, набор или тело с тем же ключом дают 409.
+
+В созданной сессии `scores` содержат проценты по темам, `spent_minutes = 0`. Общий и тематические проценты считаются целочисленным округлением вниз. История начинается с `session_started` и `profile: "placement"`. У сессии есть дополнительное поле `placement`:
+
+```ts
+type PlacementQuestion = {
+  question_id: string; topic_id: TopicId; prompt: string; options: string[]
+}
+type PlacementReport = {
+  correct: number; total: number; score: number
+  topics: { topic_id: TopicId; title: string; correct: number; total: number; score: number }[]
+  mistakes: (PlacementQuestion & {
+    selected_option: number; correct_option: number; explanation: string
+  })[]
+  steps: (Step & { instructions: string })[]
+  total_minutes: number; shortfall_minutes: number
+}
+```
+
+`steps` — темы ниже порога в топологическом порядке. Каждая тема входит один раз. Полезное время прогнозируется при верных повторных ответах. Дефицит считается относительно бюджета на момент теста. Отчёт остаётся историческим снимком при последующих занятиях и правках. Текущий расчёт следует брать из `scores`, `recommendation` и планов той же сессии. Сессии, созданные через обычный старт или сброс, возвращаются без поля `placement`.
 
 ## Диагностика и проверка после занятия
 
@@ -204,7 +232,7 @@ type AnswerResult = {
 ```ts
 type EventMeta = { seq: number; revision: number; occurred_at: Timestamp }
 type HistoryEvent = EventMeta & (
-  | { type: "session_started"; dataset_id: DatasetId; profile: Profile
+  | { type: "session_started"; dataset_id: DatasetId; profile: Profile | "placement"
       reset_from_session_id: Id | null; budget: Budget }
   | { type: "inputs_updated"; changes: InputChange[]; budget: Budget }
   | { type: "diagnostic_answered" | "lesson_answered"; task_id: string; topic_id: TopicId
@@ -259,7 +287,7 @@ type ExperimentView =
     } }
 ```
 
-`pending` означает, что опубликованный в репозитории отчёт ещё не сформирован. API читает итоговый JSON, сформированный стендом. Он не запускает сравнение при HTTP-запросе. Для `ready` обязательны 36 строк с уникальными сочетаниями профиля, сценария и режима, три сводки по 12 строк, отдельные контрольные сравнения и хотя бы одно объяснение расхождения. `input_revision` — SHA-256 содержимого `data/experiment-profiles.json` в hex с окончаниями строк LF, как в Git. Сценарии идут в порядке типа `Scenario`, режимы A/B/C. `weight_gap` — эталонный вес минус полученный. `minutes_gap_at_equal_weight` — разность «полученные − эталонные минуты» при равном весе и допустимом плане, иначе `null`. Совпадение с эталоном требует допустимости и равенства веса и времени, в том числе при другом равноценном порядке. `runtime_ms` — неотрицательное число, допускает дробную часть. Его измеряют вокруг вызова режима. В сценарии ошибки минуты уже потраченного занятия указываются отдельно в `failure_cost_minutes`. В остальных сценариях `failed_topic_id: null` и `failure_cost_minutes: 0`.
+`pending` означает, что опубликованный в репозитории отчёт ещё не сформирован. API читает итоговый JSON, сформированный стендом. «Обновить отчёт» повторяет запрос чтения. Для нового сравнения изменяют профиль стенда и запускают `python -m experiments.run`. Для `ready` обязательны 36 строк с уникальными сочетаниями профиля, сценария и режима, три сводки по 12 строк, отдельные контрольные сравнения и хотя бы одно объяснение расхождения. `input_revision` — SHA-256 содержимого `data/experiment-profiles.json` в hex с окончаниями строк LF, как в Git. Сценарии идут в порядке типа `Scenario`, режимы A/B/C. `weight_gap` — эталонный вес минус полученный. `minutes_gap_at_equal_weight` — разность «полученные − эталонные минуты» при равном весе и допустимом плане, иначе `null`. Совпадение с эталоном требует допустимости и равенства веса и времени, в том числе при другом равноценном порядке. `runtime_ms` — неотрицательное число, допускает дробную часть. Его измеряют вокруг вызова режима. В сценарии ошибки минуты уже потраченного занятия указываются отдельно в `failure_cost_minutes`. В остальных сценариях `failed_topic_id: null` и `failure_cost_minutes: 0`.
 
 ## Ошибки
 

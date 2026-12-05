@@ -8,6 +8,7 @@ from .recommendations import recommend
 from .schemas import (
     MASTERY_THRESHOLD, Dataset, DatasetId, EditInputs, Goal, Profile, ScoreMap, StrictModel, Topic,
 )
+from .views import PlacementReport
 
 
 def utc_now():
@@ -26,6 +27,7 @@ class SessionState(StrictModel):
     spent_minutes: int
     goal_topic_id: str | None
     weighted_goals: list[Goal]
+    placement: PlacementReport | None = None
 
     @classmethod
     def start(cls, dataset: Dataset, profile: Profile, budget: int):
@@ -90,6 +92,7 @@ class SessionState(StrictModel):
             "recommendation": self.recommendation(),
             "goal_plan": self.goal_plan(),
             "optimize_plan": self.optimize_plan(),
+            "placement": self.placement,
         }
 
 

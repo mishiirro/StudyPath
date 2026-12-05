@@ -1,10 +1,10 @@
-# Backend
+# Backend Study Path
 
-Зона ответственности участника в ветке `feature/backend`. Начни с [задачи](../docs/TASK.md), [контракта](../docs/API_CONTRACT.md) и [промпта](../docs/prompts/BACKEND_CODEX.md).
+FastAPI обслуживает сессии, диагностику, оптимизацию и готовый отчёт экспериментов. Для полного запуска на Windows используй `run.bat` из корня. Ниже приведён раздельный запуск для разработки. [Задача](../docs/TASK.md) · [API v1](../docs/API_CONTRACT.md)
 
 ## Запуск из корня репозитория
 
-Используй Python 3.12. Аудит выполнен на Python 3.12.10. В PowerShell выполни следующие команды.
+Используй Python 3.12. Для воспроизведения тестов установи зависимости из `requirements-dev.txt`. В PowerShell выполни следующие команды.
 
 ```powershell
 py -3.12 -m venv .venv
@@ -14,7 +14,7 @@ py -3.12 -m venv .venv
 
 На Linux и macOS создай окружение через `python3.12 -m venv .venv` и используй `.venv/bin/python` в следующих командах.
 
-Интерактивная документация показывает формы успешных ответов и общий конверт ошибок. Для прокси Vite используй адрес `http://127.0.0.1:8000`. [Пресеты](http://127.0.0.1:8000/api/v1/datasets) · [Swagger UI](http://127.0.0.1:8000/docs)
+Интерактивная документация показывает формы успешных ответов и общий формат ошибок. Для прокси Vite используй адрес `http://127.0.0.1:8000`. [Пресеты](http://127.0.0.1:8000/api/v1/datasets) · [Swagger UI](http://127.0.0.1:8000/docs)
 
 По умолчанию SQLite создаёт `backend/studypath.sqlite3` при старте. Чтобы использовать отдельную базу для демонстрации, задай полный путь перед запуском Uvicorn в том же терминале.
 
@@ -71,4 +71,4 @@ $auditOutput = Join-Path $env:TEMP ('studypath-audit-' + (New-Guid).Guid)
 .venv/Scripts/python.exe -m experiments.run --output-dir "$auditOutput"
 ```
 
-`GET /api/v1/experiments` выдаёт опубликованный файл `experiments/results/report.json`. При отсутствии файла сервер возвращает `pending`. Если изменились входы эксперимента, выполни `.venv/Scripts/python.exe -m experiments.run`, чтобы пересоздать опубликованный отчёт. Аудит содержит результаты проверок и таблицу соответствия страницам 4–7. [Протокол эксперимента](../experiments/README.md#воспроизведение) · [Аудит backend](../docs/BACKEND_PROGRESS.md#аудит-backend-по-методичке-edtech)
+`GET /api/v1/experiments` выдаёт опубликованный файл `experiments/results/report.json`. При отсутствии файла сервер возвращает `pending`. Если изменились входы эксперимента, выполни `.venv/Scripts/python.exe -m experiments.run`, чтобы пересоздать опубликованный отчёт. Кнопка «Обновить отчёт» в интерфейсе перечитывает JSON, который отдаёт API. Финальная сверка приведена в [аудите](../docs/AUDIT.md). [Протокол эксперимента](../experiments/README.md#воспроизведение) · [Аудит backend](../docs/BACKEND_PROGRESS.md#аудит-backend-по-методичке-edtech)
