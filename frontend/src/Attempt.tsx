@@ -27,7 +27,7 @@ type Props = {
 
 const recommendationMessages = {
   all_mastered: ["Все темы освоены", "Откройте планы целей, чтобы посмотреть результат."],
-  diagnostic_needed: ["Начните с диагностики", "Проверьте знания, чтобы Study PES предложил занятие."],
+  diagnostic_needed: ["Начните с диагностики", "Проверьте знания, чтобы StudyPath предложил занятие."],
   insufficient_budget: ["Не хватает времени", "Увеличьте бюджет или посмотрите, сколько времени нужно каждой теме."],
   prerequisites_unmet: ["Сначала изучите предпосылки", "На карте видно, какие темы нужны для доступа к занятиям."],
 } as const;
@@ -153,15 +153,30 @@ export function Attempt({view, events, task, answer, setAnswer, result, busy, op
   const suggested = recommendation.topic_id;
   const selected = eligible.includes(chosenLesson) ? chosenLesson : suggested ?? eligible[0];
   const message = recommendation.status === "available" ? null : recommendationMessages[recommendation.status];
+  const remainingPercent = view.budget.total_minutes === 0 ? 0 :
+    Math.min(100, Math.max(0, view.budget.remaining_minutes / view.budget.total_minutes * 100));
 
   useEffect(() => {if (task && !busy) answerInput.current?.focus();}, [task, busy]);
   useEffect(() => {if (result) resultBox.current?.focus();}, [result]);
 
   return <div className="stack">
     <dl className="attempt-stats">
-      <div><dt>Осталось</dt><dd>{view.budget.remaining_minutes} <span>мин</span></dd></div>
-      <div><dt>Потрачено</dt><dd>{view.budget.spent_minutes} <span>из {view.budget.total_minutes} мин</span></dd></div>
-      <div><dt>Освоено</dt><dd>{mastered} <span>из {view.topics.length} тем</span></dd></div>
+      <div className="stat-remaining">
+        <dt><span className="metric-icon metric-blue"><Icon name="clock"/></span>Осталось</dt>
+        <dd>{view.budget.remaining_minutes} <span>мин</span></dd>
+        <div className="budget-progress" role="progressbar" aria-label="Остаток времени"
+          aria-valuemin={0} aria-valuemax={Math.max(view.budget.total_minutes, 1)} aria-valuenow={view.budget.remaining_minutes}>
+          <span style={{width: `${remainingPercent}%`}}/>
+        </div>
+      </div>
+      <div className="stat-spent">
+        <dt><span className="metric-icon metric-teal"><Icon name="refresh"/></span>Потрачено</dt>
+        <dd>{view.budget.spent_minutes} <span>из {view.budget.total_minutes} мин</span></dd>
+      </div>
+      <div className="stat-mastered">
+        <dt><span className="metric-icon metric-violet"><Icon name="check"/></span>Освоено</dt>
+        <dd>{mastered} <span>из {view.topics.length} тем</span></dd>
+      </div>
     </dl>
 
     {result && <div ref={resultBox} tabIndex={-1} className={`answer-result ${result.correct ? "success" : "warning"}`} role="status">
@@ -192,6 +207,7 @@ export function Attempt({view, events, task, answer, setAnswer, result, busy, op
       </div>
     </form> : <section className="next-step">
       <div>
+        <span className="next-step-kicker"><Icon name="route"/> ВАША РЕКОМЕНДАЦИЯ</span>
         <h2>{suggested ? "Следующее занятие" : message?.[0] ?? "Доступные занятия"}</h2>
         {suggested && <p><strong>{suggested} · {topicName(view, suggested)}</strong> — {view.topics.find((topic) => topic.id === suggested)?.duration_minutes} мин</p>}
         {!suggested && message && <p>{message[1]}</p>}

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="330" viewBox="0 0 460 330" fill="none">
+  <defs>
+    <linearGradient id="wash" x1="67" y1="39" x2="397" y2="296" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#DDF5F3"/>
+      <stop offset=".52" stop-color="#E9EEFF"/>
+      <stop offset="1" stop-color="#F9EAF1"/>
+    </linearGradient>
+    <linearGradient id="book" x1="127" y1="145" x2="323" y2="253" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3C69D1"/>
+      <stop offset="1" stop-color="#244FBA"/>
+    </linearGradient>
+    <linearGradient id="page" x1="166" y1="174" x2="292" y2="236" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF"/>
+      <stop offset="1" stop-color="#E9F7F5"/>
+    </linearGradient>
+    <filter id="shadow" x="95" y="115" width="274" height="193" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="12"/>
+      <feGaussianBlur stdDeviation="13"/>
+      <feComposite in2="hardAlpha" operator="out"/>
+      <feColorMatrix values="0 0 0 0 .141 0 0 0 0 .31 0 0 0 0 .729 0 0 0 .17 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+  </defs>
+  <path d="M56 35c42-32 101-26 144-4 49 25 86 8 130 10 54 3 98 43 103 94 5 54-22 86-47 120-29 39-83 57-137 49-50-8-86 12-135 4C56 298 17 264 21 216c4-48 38-73 35-111-2-26-14-51 0-70Z" fill="url(#wash)"/>
+  <circle cx="92" cy="97" r="20" fill="#F5C77E" opacity=".8"/>
+  <circle cx="366" cy="91" r="9" fill="#63CBB8"/>
+  <circle cx="343" cy="261" r="14" fill="#F2A7A0" opacity=".85"/>
+  <path d="M95 218c29-25 43-67 81-75 34-7 54 25 86 21 37-5 41-53 77-59 24-4 42 13 54 29" stroke="#76A5DC" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 10"/>
+  <circle cx="393" cy="133" r="7" fill="#fff" stroke="#76A5DC" stroke-width="3"/>
+  <g filter="url(#shadow)">
+    <path d="M136 169c28-9 58-1 94 19v79c-36-20-66-28-94-19v-79Z" fill="url(#book)"/>
+    <path d="M324 169c-28-9-58-1-94 19v79c36-20 66-28 94-19v-79Z" fill="url(#book)"/>
+    <path d="M151 176c23-4 46 2 69 14v56c-25-13-48-18-69-15v-55Z" fill="url(#page)"/>
+    <path d="M309 176c-23-4-46 2-69 14v56c25-13 48-18 69-15v-55Z" fill="url(#page)"/>
+    <path d="M164 191c16-1 31 3 44 10m-44 7c16-1 31 3 44 10m20-28v57m-64-26c16-1 31 3 44 10m87-30c-16-1-31 3-44 10m44 7c-16-1-31 3-44 10m44 7c-16-1-31 3-44 10" stroke="#A8BCE5" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g transform="rotate(-8 123 133)">
+    <rect x="83" y="111" width="82" height="43" rx="13" fill="#fff"/>
+    <circle cx="105" cy="132" r="11" fill="#E5F5EF"/>
+    <path d="m100 132 4 4 7-8" stroke="#26725F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M123 129h27m-27 8h19" stroke="#9AA9C1" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g transform="rotate(8 333 170)">
+    <rect x="310" y="144" width="65" height="51" rx="15" fill="#fff"/>
+    <path d="M326 177v-13m11 13v-21m11 21v-9" stroke="#EC9B67" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <path d="m229 91 5 11 12 1-9 8 3 12-11-6-10 6 2-12-9-8 12-1 5-11Z" fill="#fff" stroke="#E9AE57" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="79" cy="185" r="4" fill="#244FBA"/>
+  <circle cx="383" cy="223" r="4" fill="#244FBA"/>
+</svg>
