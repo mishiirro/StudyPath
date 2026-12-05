@@ -184,6 +184,13 @@ export class MockApi{
   const time=now(),next=derive({...d,revision:v.revision+1,updated_at:time}),event:HistoryEvent={seq:r.events.length+1,revision:next.revision,occurred_at:time,type:"inputs_updated",changes,budget:next.budget};r.view=next;r.events.push(event);this.persist();return copy(next);
  }
  async getHistory(id:Id,after=0,limit=50):Promise<HistoryPage>{const r=this.require(id),events=r.events.filter((e)=>e.seq>after).slice(0,Math.min(200,Math.max(1,limit))),last=events.at(-1)?.seq??after;return{session_id:id,revision:r.view.revision,events:copy(events),next_after_seq:r.events.some((e)=>e.seq>last)?last:null}}
- async getExperiments():Promise<ExperimentView>{return{status:"pending",report:null}}
+ async getExperiments(): Promise<ExperimentView> {
+  try {
+   const {default: report} = await import("../../experiments/results/report.json");
+   return {status: "ready", report: report as NonNullable<ExperimentView["report"]>};
+  } catch {
+   throw fail(500, "experiment_report_unavailable", "Не удалось загрузить отчёт эксперимента");
+  }
+ }
  private require(id:Id){const r=this.data[id];if(!r)throw fail(404,"session_not_found","Попытка не найдена");return r}
 }
