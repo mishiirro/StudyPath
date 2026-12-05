@@ -20,7 +20,7 @@ export function Guide({openDemo, demoDisabled}: {openDemo: () => void; demoDisab
   return <div className="stack guide">
     <section className="sheet content-sheet guide-welcome">
       <div className="guide-copy">
-        <h2>Добро пожаловать в Study PES!</h2>
+        <h2>Добро пожаловать в Study PATH!</h2>
         <p>Приложение помогает понять, какие темы вы уже знаете, и построить учебный маршрут. Оно учитывает вашу цель, доступное время и порядок, в котором лучше осваивать темы.</p>
       </div>
       <div className="guide-demo">

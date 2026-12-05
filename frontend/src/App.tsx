@@ -70,7 +70,7 @@ function errorMessage(error: unknown) {
 function Header({openGuide, disabled}: {openGuide?: () => void; disabled?: boolean} = {}) {
   return <header className="topbar">
     <div className="topbar-inner">
-      <div className="brand"><span className="brand-mark"><Icon name="book"/></span> Study PES</div>
+      <div className="brand"><span className="brand-mark"><Icon name="book"/></span> Study PATH</div>
       <div className="team-credit">
         <p>Команда <strong>Wellest Team</strong></p>
         <p>Разработчики <strong>Шамиль Мирас и Ихсанов Нурсултан</strong></p>
@@ -408,7 +408,7 @@ export default function App() {
     setStandaloneGuide(true);
     window.scrollTo(0, 0);
   };
-  if (loading) return <><Header/><main className="loading-page"><p role="status">Открываем Study PES…</p></main></>;
+  if (loading) return <><Header/><main className="loading-page"><p role="status">Открываем Study PATH…</p></main></>;
   if (standaloneGuide) return <><Header/><main className="main standalone-guide">
     <header className="page-heading standalone-guide-heading">
       <h1 ref={pageHeading} tabIndex={-1}>Инструкция</h1>
@@ -457,7 +457,7 @@ export default function App() {
             window.scrollTo(0, 0);
           }}><Icon name="plus"/> Новая попытка</button>
         </div>
-        <nav aria-label="Разделы Study PES">
+        <nav aria-label="Разделы Study PATH">
           {(Object.keys(pages) as Page[]).filter((key) => key !== "placement" || view.placement).map((key) => <button type="button" key={key} className="nav-link"
             aria-current={page === key ? "page" : undefined} disabled={busy} onClick={() => navigate(key)}>
             <Icon name={pages[key].icon}/>{pages[key].label}
